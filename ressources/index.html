@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vos ressources · L'IA n'est pas un steakhouse</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&display=swap">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{min-height:100vh;background:#330005;color:#F3E6CC;font-family:'Cinzel',Georgia,serif;display:flex;align-items:center;justify-content:center;padding:28px 16px}
+.c{width:100%;max-width:520px;border:1px solid rgba(201,168,106,.5);border-radius:20px;padding:40px 30px;background:#2A0004;text-align:center}
+.k{font-size:12px;letter-spacing:.32em;text-transform:uppercase;color:#C9A86A}
+h1{font-size:28px;line-height:1.2;color:#fff;margin:14px 0 8px;font-weight:600}
+.r{width:90px;height:2px;background:#C9A86A;margin:18px auto}
+p.s{font-size:15px;line-height:1.5;margin-bottom:24px}
+label{display:block;text-align:left;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:#C9A86A;margin:16px 0 6px}
+input{width:100%;padding:14px 16px;border-radius:10px;border:1px solid rgba(201,168,106,.55);background:#1C0003;color:#fff;font-size:16px;font-family:Georgia,serif}
+input:focus{outline:2px solid #C9A86A}
+button{margin-top:26px;width:100%;padding:16px;border:0;border-radius:40px;background:#C9A86A;color:#330005;font-family:'Cinzel',serif;font-weight:700;font-size:16px;letter-spacing:.12em;cursor:pointer}
+button:disabled{opacity:.6}
+.m{margin-top:18px;font-size:14px;line-height:1.5;min-height:20px}
+.f{margin-top:22px;font-size:11px;letter-spacing:.14em;opacity:.65}
+.ok h1{color:#C9A86A}
+</style></head><body>
+<div class="c" id="box">
+<div class="k">Conférence · Masterclass</div>
+<h1>L'IA n'est pas un steakhouse</h1>
+<div class="r"></div>
+<p class="s">Recevez vos ressources : 3 dashboards et 3 master ultra prompts.</p>
+<form id="f">
+<label for="nom">Nom</label><input id="nom" name="Nom" required autocomplete="family-name">
+<label for="prenom">Prénom</label><input id="prenom" name="Prénom" required autocomplete="given-name">
+<label for="email">E-mail</label><input id="email" name="E-mail" type="email" required autocomplete="email">
+<input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off">
+<button id="b" type="submit">Recevoir mes ressources</button>
+<div class="m" id="msg"></div>
+</form>
+<div class="f">Yassine EL GAMOUZ · L'Art de l'Économie</div>
+</div>
+<script>
+document.getElementById('f').addEventListener('submit',async e=>{
+e.preventDefault();const b=document.getElementById('b'),m=document.getElementById('msg');b.disabled=true;m.textContent='Envoi en cours…';
+const d=Object.fromEntries(new FormData(e.target));d._subject='Ressources conférence IA · '+d['Prénom']+' '+d['Nom'];d._template='table';d._captcha='false';
+try{const r=await fetch('https://formsubmit.co/ajax/y.elgamouz@gmail.com',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(d)});
+const j=await r.json();if(!r.ok||j.success===false||j.success==='false')throw 0;
+document.getElementById('box').innerHTML='<div class="ok"><div class="k">Merci</div><h1>C\'est noté, '+d['Prénom'].replace(/[<>&]/g,'')+'.</h1><div class="r"></div><p class="s">Vos ressources vous seront envoyées par e-mail après la conférence.</p><div class="f">Yassine EL GAMOUZ · L\'Art de l\'Économie</div></div>';
+}catch(_){m.textContent='Un souci est survenu. Réessayez dans un instant.';b.disabled=false;}
+});
+</script>
+</body></html>
