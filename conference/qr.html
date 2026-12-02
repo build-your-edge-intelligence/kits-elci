@@ -1,0 +1,16 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Vos ressources</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&display=swap">
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+<style>*{margin:0;padding:0;box-sizing:border-box}html,body{width:100vw;height:100vh;overflow:hidden;background:#330005;cursor:none}
+.s{position:fixed;inset:0;font-family:'Cinzel',serif;color:#F3E6CC;display:flex;align-items:center;justify-content:center;gap:6vw}
+.s::before{content:'';position:absolute;inset:3vh 2vw;border:1px solid rgba(201,168,106,.45)}
+.t{max-width:44vw}.k{font-size:1.5vh;letter-spacing:.4em;color:#C9A86A;text-transform:uppercase;font-weight:600}
+.r{width:8vh;height:2px;background:#C9A86A;margin:2.6vh 0}
+h1{font-size:6.2vh;line-height:1.1;color:#fff;font-weight:600}h1 span{color:#C9A86A}
+.l{margin-top:3vh;font-size:2vh;line-height:1.5}.l b{display:block;color:#C9A86A;letter-spacing:.25em;font-size:1.5vh;margin-top:1.6vh}
+.q{background:#FBF7F0;padding:2.4vh;border-radius:2.4vh;border:3px solid #C9A86A;box-shadow:0 0 0 1.2vh rgba(201,168,106,.16)}
+.q img{width:58vh;height:58vh;display:block;image-rendering:pixelated}.c{text-align:center;margin-top:2vh;font-size:2vh;letter-spacing:.14em;color:#fff}</style></head><body>
+<div class="s"><div class="t"><div class="k">L'IA n'est pas un steakhouse</div><div class="r"></div><h1>Scannez pour recevoir<br><span>les dashboards premium</span></h1>
+<div class="l"><b>3 dashboards</b>Le cockpit de clôture mensuelle<br>Le cockpit des stocks<br>Le cockpit du contrôle de gestion<b>3 master ultra prompts</b>Le plan de trésorerie sur 13 semaines<br>Le reporting mensuel de direction<br>Le pilotage du BFR</div></div>
+<div><div class="q" id="q"></div><div class="c">Nom · Prénom · E-mail</div></div></div>
+<script>const qr=qrcode(0,'Q');qr.addData('https://build-your-edge-intelligence.github.io/kits-elci/ressources/');qr.make();document.getElementById('q').innerHTML=qr.createImgTag(12,8);</script></body></html>
