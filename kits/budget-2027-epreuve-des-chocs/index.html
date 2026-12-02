@@ -155,7 +155,7 @@ function num(x){ return typeof x==="number"&&isFinite(x)?x:null; }
 /* ---------- lecture du classeur ---------- */
 function parse(buf){
   if(typeof XLSX==="undefined") throw new Error("La bibliothèque de lecture Excel n'a pas pu se charger (connexion). Rechargez la page.");
-  var wb = XLSX.read(buf,{type:"array",cellFormula:false,cellHTML:false,cellText:false});
+  var wb = XLSX.read(buf,{type:"array",sheets:["DASH_DATA"],cellFormula:false,cellHTML:false,cellText:false,cellStyles:false});
   var ws = wb.Sheets["DASH_DATA"];
   if(!ws||!ws["!ref"]) throw new Error("Ce fichier n'est pas le classeur « Budget 2027 » : l'onglet DASH_DATA est introuvable.");
   var rg = XLSX.utils.decode_range(ws["!ref"]), K = {}, nf_ = 0;
@@ -368,11 +368,20 @@ function loadBuf(buf,name,mode){
 }
 
 /* ---------- 1. classeur publié ---------- */
+var USER=false; // vrai dès que l'utilisateur charge ou synchronise son propre fichier
 function loadDefault(){
   setStatus("","Lecture du classeur en ligne…");
-  fetch(FILE+"?v="+Date.now(),{cache:"no-store"}).then(function(r){ if(!r.ok) throw new Error("classeur introuvable ("+r.status+")"); return r.arrayBuffer(); })
-  .then(function(b){ loadBuf(b,FILE.split("/").pop(),"web"); })
-  .catch(function(e){ showErr("Le classeur en ligne n'a pas pu être lu ("+e.message+"). Utilisez « Charger mon fichier Excel »."); });
+  var v=Date.now(), xlsDone=false;
+  // 1. instantané (quelques Ko) : affichage immédiat, même sur une connexion lente
+  var pS=fetch("data/instantane.json?v="+v,{cache:"no-store"}).then(function(r){ return r.ok?r.json():null; })
+    .then(function(j){ if(j&&j.K&&!USER&&!xlsDone&&render(j.K,j.source)){ setStatus("","Affichage immédiat · lecture du classeur Excel en cours…"); return true; } return false; })
+    .catch(function(){ return false; });
+  // 2. le classeur lui-même : il fait foi et remplace l'instantané
+  fetch(FILE+"?v="+v,{cache:"no-store"}).then(function(r){ if(!r.ok) throw new Error("classeur introuvable ("+r.status+")"); return r.arrayBuffer(); })
+    .then(function(b){ if(USER) return; loadBuf(b,FILE.split("/").pop(),"web"); xlsDone=true; })
+    .catch(function(e){ pS.then(function(ok){ if(USER) return;
+      if(ok) setStatus("","Affiché depuis l'instantané du classeur en ligne (mêmes données) · classeur injoignable pour l'instant");
+      else showErr("Le classeur en ligne n'a pas pu être lu ("+e.message+"). Utilisez « Charger mon fichier Excel »."); }); });
 }
 
 /* ---------- 2. fichier choisi ou déposé ---------- */
@@ -381,12 +390,12 @@ function readFile(f,mode){
   if(!/\.(xlsx|xlsm)$/i.test(f.name)){ showErr("Choisissez un classeur Excel (.xlsx)."); return; }
   f.arrayBuffer().then(function(b){ try{ loadBuf(b,f.name,mode||"file"); }catch(e){ showErr(e.message); } });
 }
-$("file").addEventListener("change",function(e){ stopLive(); readFile(e.target.files[0],"file"); e.target.value=""; });
+$("file").addEventListener("change",function(e){ USER=true; stopLive(); readFile(e.target.files[0],"file"); e.target.value=""; });
 var dz=$("drop"),dc=0;
 window.addEventListener("dragenter",function(e){ if(e.dataTransfer&&Array.prototype.indexOf.call(e.dataTransfer.types,"Files")>=0){ dc++; dz.style.display="flex"; } });
 window.addEventListener("dragleave",function(){ dc=Math.max(0,dc-1); if(!dc) dz.style.display="none"; });
 window.addEventListener("dragover",function(e){ e.preventDefault(); });
-window.addEventListener("drop",function(e){ e.preventDefault(); dc=0; dz.style.display="none"; if(e.dataTransfer.files[0]){ stopLive(); readFile(e.dataTransfer.files[0],"file"); } });
+window.addEventListener("drop",function(e){ e.preventDefault(); dc=0; dz.style.display="none"; if(e.dataTransfer.files[0]){ USER=true; stopLive(); readFile(e.dataTransfer.files[0],"file"); } });
 
 /* ---------- 3. synchro en direct (Chrome / Edge sur ordinateur) ---------- */
 var H=null,timer=null,busy=false,lastSig="",fails=0;
@@ -412,12 +421,12 @@ $("live").addEventListener("click",async function(){
   if(!CAN_LIVE){ showErr("La synchro en direct fonctionne avec Chrome ou Edge sur ordinateur. Ici, utilisez « Charger mon fichier Excel » après chaque enregistrement."); return; }
   try{
     var hs=await window.showOpenFilePicker({multiple:false,types:[{description:"Classeur Excel",accept:{"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet":[".xlsx"],"application/vnd.ms-excel.sheet.macroEnabled.12":[".xlsm"]}}]});
-    H=hs[0]; lastSig=""; fails=0; saveH(H); await tick(); startTimer();
+    USER=true; H=hs[0]; lastSig=""; fails=0; saveH(H); await tick(); startTimer();
   }catch(e){ if(e&&e.name!=="AbortError") showErr("Synchro impossible : "+e.message); }
 });
 $("stop").addEventListener("click",function(){ stopLive(); setStatus("","Synchro arrêtée · dernier affichage conservé"); });
 $("resume").addEventListener("click",async function(){
-  try{ var h=this._h; var p=await h.requestPermission({mode:"read"}); if(p!=="granted") return; H=h; lastSig=""; fails=0; await tick(); startTimer(); }catch(e){ showErr("Reprise impossible : choisissez de nouveau le fichier."); }
+  try{ var h=this._h; var p=await h.requestPermission({mode:"read"}); if(p!=="granted") return; USER=true; H=h; lastSig=""; fails=0; await tick(); startTimer(); }catch(e){ showErr("Reprise impossible : choisissez de nouveau le fichier."); }
 });
 document.addEventListener("visibilitychange",function(){ if(!document.hidden&&H) tick(); });
 if(CAN_LIVE){ getH(function(h){ if(h&&h.name){ var b=$("resume"); b._h=h; b.textContent="↻ Reprendre la synchro avec « "+h.name+" »"; b.hidden=false; } }); }
