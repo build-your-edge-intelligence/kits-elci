@@ -1,0 +1,429 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Budget 2027 · L'épreuve des chocs</title>
+<meta name="description" content="Tableau de bord du comité de direction, relié au classeur Excel « Construire et stress-tester son budget 2027 · édition Maroc ».">
+<meta property="og:title" content="Budget 2027 · L'épreuve des chocs">
+<meta property="og:description" content="Tableau de bord relié à l'Excel : trésorerie, marge de sécurité, résistance, pont d'EBE, flux de cash.">
+<meta property="og:image" content="apercu-linkedin.jpg">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600&display=swap">
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:#160205;color:#F3E6CC;font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:#E9C77B;text-decoration:none}a:hover{color:#FFF1C9}
+.wrap{min-height:100vh;background:radial-gradient(1200px 500px at 50% -12%,rgba(150,26,42,.5),transparent 62%),radial-gradient(900px 600px at 100% 110%,rgba(110,16,30,.35),transparent 60%),radial-gradient(800px 500px at 0% 70%,rgba(110,16,30,.25),transparent 60%),#160205;padding:30px max(16px,env(safe-area-inset-right,0px)) 30px max(16px,env(safe-area-inset-left,0px))}
+.in{max-width:1400px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+.g{background:linear-gradient(180deg,#FFF4D6 0%,#EBCB83 42%,#B7873A 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.p{background:linear-gradient(165deg,rgba(110,18,32,.55) 0%,rgba(38,4,9,.92) 55%,rgba(24,2,6,.96) 100%);border:1px solid rgba(233,199,123,.16);border-radius:16px;box-shadow:inset 0 1px 0 rgba(255,230,180,.10),0 18px 40px rgba(0,0,0,.45);min-width:0}
+.h{font-family:Cinzel,serif;font-size:13px;letter-spacing:.16em;color:#E9C77B;margin:0}
+.s{font-family:Inter,sans-serif;font-size:11.5px;color:#BFA48C;line-height:1.5}
+.pill{font-size:11px;font-weight:600;padding:5px 10px;border-radius:20px;white-space:nowrap;border:1px solid}
+.pill.ok{color:#BFE3BF;background:rgba(110,154,98,.16);border-color:rgba(159,211,160,.3)}
+.pill.vig{color:#F6D98E;background:rgba(233,199,123,.10);border-color:rgba(233,199,123,.3)}
+.pill.al{color:#F2B8A6;background:rgba(192,48,58,.18);border-color:rgba(240,128,122,.3)}
+header{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
+h1{margin:0;font-family:Cinzel,serif;font-weight:500;font-size:clamp(28px,4vw,46px);letter-spacing:.04em;text-wrap:balance}
+.orn{display:flex;align-items:center;gap:12px;width:min(520px,90%)}.orn i{flex:1;height:1px;background:linear-gradient(90deg,transparent,#C9A44C)}.orn i:last-child{background:linear-gradient(270deg,transparent,#C9A44C)}.orn b{width:7px;height:7px;transform:rotate(45deg);background:#EBCB83}
+.bar{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;margin-top:4px}
+.btn{font-family:Inter,sans-serif;font-size:12px;font-weight:600;padding:9px 15px;border-radius:30px;border:1px solid rgba(233,199,123,.35);background:rgba(233,199,123,.06);color:#F3E6CC;cursor:pointer;min-height:38px;display:inline-flex;align-items:center;gap:7px}
+.btn:hover{border-color:#EBCB83;color:#FFF1C9}
+.btn.gold{color:#2A0507;background:linear-gradient(180deg,#FFF1C9,#D4AE62);border-color:#D4AE62}
+.btn.live{color:#2A0507;background:linear-gradient(180deg,#D9F2D2,#8FC783);border-color:#8FC783}
+#status{font-size:11.5px;color:#BFA48C;display:flex;align-items:center;gap:7px;justify-content:center;flex-wrap:wrap}
+#dot{width:8px;height:8px;border-radius:50%;background:#8F7766}
+#dot.on{background:#8FE08A;box-shadow:0 0 10px #8FE08A}
+#dot.err{background:#F0807A;box-shadow:0 0 10px #F0807A}
+#msg{display:none;padding:12px 16px;border-radius:12px;font-size:13px;line-height:1.5;background:rgba(192,48,58,.18);border:1px solid rgba(240,128,122,.4);color:#FFE1DA;text-align:center}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.card{padding:22px 24px;display:flex;flex-direction:column;gap:10px;min-height:184px}
+.card .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.card .v{font-family:Cinzel,serif;font-size:clamp(48px,5vw,66px);line-height:1;font-weight:500}
+.mini{margin-top:auto;display:flex;gap:3px;align-items:flex-end;height:22px}.mini div{flex:1;border-radius:2px}
+.row3{display:flex;flex-wrap:wrap;gap:16px;align-items:stretch}
+.gauge{flex:1 1 280px;padding:18px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.trend{flex:2.3 1 560px;padding:18px 20px;display:flex;flex-direction:column;gap:8px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:16px}
+figure{margin:0}
+figcaption{display:flex;flex-direction:column;gap:3px}
+.cap2{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;flex-direction:row}
+.leg{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.ec{display:grid;grid-template-columns:minmax(0,1fr) 126px minmax(0,1fr);gap:12px 10px;align-items:center}
+.ec .l{display:flex;justify-content:flex-end;align-items:center;gap:8px}.ec .r{display:flex;align-items:center;gap:8px}
+.ec .n{text-align:center;font-family:Cinzel,serif;font-size:13px;color:#FFF1C9}
+.ec .val{font-family:Cinzel,serif;font-size:13px;white-space:nowrap}
+.ec .b{height:16px}
+.fun{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:10px;align-items:center}
+.fun .k{display:flex;flex-direction:column;gap:20px}
+svg text{font-family:Inter,sans-serif}
+footer{display:flex;flex-direction:column;align-items:center;gap:6px;padding-top:10px;text-align:center}
+#drop{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;background:rgba(22,2,5,.88);border:2px dashed #EBCB83;font-family:Cinzel,serif;font-size:24px;color:#FFF1C9}
+@media (max-width:640px){.ec{grid-template-columns:minmax(0,1fr) 92px minmax(0,1fr)}.fun{grid-template-columns:1fr}.fun .k{flex-direction:row;flex-wrap:wrap;gap:14px}.trend,.gauge{flex-basis:100%}}
+</style>
+</head>
+<body>
+<div class="wrap"><div class="in">
+
+<header>
+<span style="font-family:Cinzel,serif;font-size:11px;letter-spacing:.42em;color:#C9A44C">STRESS TEST · ÉDITION MAROC</span>
+<h1 class="g">Budget 2027 · L'épreuve des chocs</h1>
+<div class="orn"><i></i><b></b><i></i></div>
+<span class="s" style="font-size:12.5px" id="sub">Chargement du classeur…</span>
+<div class="bar">
+<a class="btn gold" id="dl" href="data/budget-2027-epreuve-des-chocs.xlsx" download>⤓ Télécharger le classeur</a>
+<label class="btn" for="file">⇪ Charger mon fichier Excel</label>
+<input id="file" type="file" accept=".xlsx,.xlsm" hidden>
+<button class="btn" id="live" type="button">◉ Synchro en direct avec mon Excel</button>
+<button class="btn" id="resume" type="button" hidden></button>
+<button class="btn" id="stop" type="button" hidden>■ Arrêter la synchro</button>
+</div>
+<div id="status"><span id="dot"></span><span id="stxt">—</span></div>
+</header>
+<div id="msg" role="alert"></div>
+
+<section class="cards">
+<div class="p card"><div class="top"><p class="h" style="font-size:12px">CHIFFRE D'AFFAIRES</p><span class="pill" id="c1p"></span></div><span class="g v" id="c1v">—</span><span class="s" id="c1s"></span><div class="mini" id="c1m"></div></div>
+<div class="p card"><div class="top"><p class="h" style="font-size:12px">EBE · EBITDA</p><span class="pill" id="c2p"></span></div><span class="g v" id="c2v">—</span><span class="s" id="c2s"></span><div class="mini" id="c2m"></div></div>
+<div class="p card"><div class="top"><p class="h" style="font-size:12px">RÉSULTAT NET</p><span class="pill" id="c3p"></span></div><span class="g v" id="c3v">—</span><span class="s" id="c3s"></span><div class="mini" id="c3m"></div></div>
+<div class="p card"><div class="top"><p class="h" style="font-size:12px">DÉLAI CLIENTS</p><span class="pill" id="c4p"></span></div><span class="g v" id="c4v">—</span><span class="s" id="c4s"></span><div class="mini" id="c4m"></div></div>
+</section>
+
+<section class="row3">
+<figure class="p gauge"><figcaption style="text-align:center"><p class="h">MARGE DE SÉCURITÉ</p><span class="s">Baisse du CA supportable avant la perte</span></figcaption><div id="g1"></div><span class="pill" id="g1p"></span></figure>
+<figure class="p trend">
+<figcaption class="cap2"><div style="display:flex;flex-direction:column;gap:3px"><p class="h">LA TRÉSORERIE, MOIS PAR MOIS</p><span class="s" id="trt">Solde de fin de mois · M MAD</span></div><div class="leg s"><span><b style="color:#EBCB83">━</b> Base</span><span id="legS"><b style="color:#E56A6A">━</b> Scénario actif</span><span style="color:#E9C77B">┄ Seuil</span></div></figcaption>
+<div id="tr"></div><span class="s" id="trx"></span>
+</figure>
+<figure class="p gauge"><figcaption style="text-align:center"><p class="h">SCORE DE RÉSISTANCE</p><span class="s">Volumes, coûts, délais, marge, rentabilité</span></figcaption><div id="g2"></div><span class="pill" id="g2p"></span></figure>
+</section>
+
+<section class="grid3">
+<figure class="p" style="padding:16px 18px;display:flex;flex-direction:column;gap:8px">
+<figcaption><p class="h">DU CHIFFRE D'AFFAIRES AU CASH</p><span class="s" id="fut">Entonnoir · scénario actif · M MAD</span></figcaption>
+<div class="fun"><div id="fu"></div><div class="k" id="fuk"></div></div>
+<span class="s" id="fux"></span>
+</figure>
+<figure class="p" style="padding:16px 18px;display:flex;flex-direction:column;gap:8px">
+<figcaption><p class="h">LE PONT D'EBE 2026 → 2027</p><span class="s" id="wft">Waterfall · M MAD</span></figcaption>
+<div id="wf"></div>
+</figure>
+<figure class="p" style="padding:16px 18px;display:flex;flex-direction:column;gap:12px">
+<figcaption><p class="h">ÉCART VS BASE</p><span class="s" id="ect">Scénario actif comparé à la base · M MAD</span></figcaption>
+<div id="ec"></div>
+<div style="margin-top:auto;border-top:1px solid rgba(233,199,123,.16);padding-top:12px;display:flex;flex-direction:column;gap:6px">
+<span style="font-family:Cinzel,serif;font-size:12px;letter-spacing:.14em;color:#E9C77B">LECTURE POUR LE COMITÉ</span>
+<span id="dec" style="font-family:'Cormorant Garamond',serif;font-size:18px;line-height:1.3;color:#F3E6CC"></span>
+</div>
+</figure>
+</section>
+
+<figure class="p" style="padding:18px 22px;display:flex;flex-direction:column;gap:10px">
+<figcaption class="cap2" style="align-items:flex-end"><div style="display:flex;flex-direction:column;gap:3px"><p class="h">D'OÙ VIENT LE CASH, OÙ IL VA</p><span class="s" id="skt">Sankey · scénario actif · M MAD</span></div><span class="g" id="skh" style="font-family:Cinzel,serif;font-size:15px;letter-spacing:.12em"></span></figcaption>
+<div style="overflow-x:auto"><div id="sk" style="min-width:720px"></div></div>
+<span class="s" id="skx"></span>
+</figure>
+
+<footer>
+<div class="orn" style="width:min(420px,90%)"><i></i><b style="width:5px;height:5px"></b><i></i></div>
+<a href="https://lartdeleconomie.com" target="_blank" rel="noopener" style="font-family:Cinzel,serif;font-size:13px;letter-spacing:.3em;padding:6px 10px">L'ART DE L'ÉCONOMIE · LARTDELECONOMIE.COM</a>
+<span class="s" id="src">Données fictives à visée pédagogique · source unique : onglet DASH_DATA du classeur</span>
+</footer>
+</div></div>
+<div id="drop">Déposez votre classeur Excel ici</div>
+
+<script>
+"use strict";
+var FILE = "data/budget-2027-epreuve-des-chocs.xlsx";
+var REQ = ["ca","mcv","ebe","rn","ca26","tebe","ebe_min","tmin","tmois","treso_min","score","ms","ms_ref","dso","bfr","tdeb","tfin","f_enc","f_emp","p_e26","p_e27","serie_s","serie_b","serie_seuil","scenario"];
+var $ = function(id){return document.getElementById(id);};
+var NS = "http://www.w3.org/2000/svg";
+
+/* ---------- formats ---------- */
+function nf(v,d){ if(typeof v!=="number"||!isFinite(v)) return "—"; return v.toLocaleString("fr-FR",{minimumFractionDigits:d,maximumFractionDigits:d}).replace(/^-/,"−").replace(/ | /g," "); }
+function M(v,d){ return nf(v/1e6, d==null?1:d); }
+function sgn(v,d){ return (v>0?"+":"")+M(v,d); }
+function pct(v,d){ return nf(v*100, d==null?1:d)+" %"; }
+function esc(s){ return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];}); }
+function num(x){ return typeof x==="number"&&isFinite(x)?x:null; }
+
+/* ---------- lecture du classeur ---------- */
+function parse(buf){
+  if(typeof XLSX==="undefined") throw new Error("La bibliothèque de lecture Excel n'a pas pu se charger (connexion). Rechargez la page.");
+  var wb = XLSX.read(buf,{type:"array",cellFormula:false,cellHTML:false,cellText:false});
+  var ws = wb.Sheets["DASH_DATA"];
+  if(!ws||!ws["!ref"]) throw new Error("Ce fichier n'est pas le classeur « Budget 2027 » : l'onglet DASH_DATA est introuvable.");
+  var rg = XLSX.utils.decode_range(ws["!ref"]), K = {}, nf_ = 0;
+  for(var r=rg.s.r;r<=rg.e.r;r++){
+    var a = ws[XLSX.utils.encode_cell({r:r,c:0})];
+    if(!a||typeof a.v!=="string"||a.v.indexOf("web.")!==0) continue;
+    var row = [];
+    for(var c=1;c<=12;c++){ var x = ws[XLSX.utils.encode_cell({r:r,c:c})]; row.push(x?x.v:null); if(x&&x.f!=null&&x.v==null) nf_++; }
+    K[a.v.slice(4)] = row;
+  }
+  var miss = REQ.filter(function(k){return !(k in K);});
+  if(miss.length) throw new Error("Le classeur ne contient pas les clés du tableau de bord ("+miss.slice(0,4).join(", ")+"…). Utilisez la dernière version du classeur.");
+  if(num(K.ca[0])==null||num(K.serie_s[0])==null) throw new Error("Les formules du classeur n'ont pas encore de valeurs calculées. Ouvrez-le dans Excel, puis enregistrez-le (Ctrl + S).");
+  return K;
+}
+function S(K,k){ return K[k]?K[k][0]:null; }
+function B(K,k){ var v=K[k]?K[k][1]:null; return (v===null||v==="—")?S(K,k):v; }
+
+/* ---------- SVG ---------- */
+function svg(w,h,label){ var s=document.createElementNS(NS,"svg"); s.setAttribute("viewBox","0 0 "+w+" "+h); s.setAttribute("width","100%"); s.setAttribute("role","img"); s.setAttribute("aria-label",label); return s; }
+function el(p,tag,at,txt){ var e=document.createElementNS(NS,tag); for(var k in at) e.setAttribute(k,at[k]); if(txt!=null) e.textContent=txt; p.appendChild(e); return e; }
+function defs(s,html){ var d=document.createElementNS(NS,"defs"); d.innerHTML=html; s.appendChild(d); }
+function put(id,node){ var h=$(id); h.textContent=""; h.appendChild(node); }
+
+/* ---------- jauge à points ---------- */
+function gauge(id,val,max,big,unit,ticks,baseVal,baseTxt){
+  var N=28,R=88,cx=120,cy=116,p=(val==null?0:Math.max(0,Math.min(1,val/max))),k=Math.round(p*N);
+  var s=svg(240,210,"Jauge : "+big+" "+unit); s.setAttribute("viewBox","-24 -6 288 216"); s.style.maxWidth="300px";
+  defs(s,'<radialGradient id="d'+id+'" cx=".35" cy=".35" r=".8"><stop offset="0" stop-color="#FFFBEA"/><stop offset=".45" stop-color="#F6D98E"/><stop offset="1" stop-color="#C69A45"/></radialGradient><filter id="gl'+id+'" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="3"/></filter><linearGradient id="t'+id+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF6DD"/><stop offset="1" stop-color="#C69A45"/></linearGradient>');
+  el(s,"path",{d:arc(cx,cy,R+14,225,-45),fill:"none",stroke:"rgba(233,199,123,.14)","stroke-width":1});
+  el(s,"path",{d:arc(cx,cy,R-22,225,-45),fill:"none",stroke:"rgba(233,199,123,.12)","stroke-width":1,"stroke-dasharray":"1 4"});
+  var glow=el(s,"g",{fill:"#F6D98E",opacity:".8",filter:"url(#gl"+id+")"}), on=el(s,"g",{fill:"url(#d"+id+")"}), off=el(s,"g",{fill:"#4A0B16",stroke:"rgba(233,199,123,.12)","stroke-width":".6"});
+  var lead=null;
+  for(var i=0;i<N;i++){
+    var a=(225-270*i/(N-1))*Math.PI/180, x=cx+R*Math.cos(a), y=cy-R*Math.sin(a), r=1.7+1.3*i/(N-1);
+    if(i<k){ el(glow,"circle",{cx:x.toFixed(1),cy:y.toFixed(1),r:(2*r).toFixed(2)}); el(on,"circle",{cx:x.toFixed(1),cy:y.toFixed(1),r:(2*r).toFixed(2)}); lead=[x,y,2*r]; }
+    else el(off,"circle",{cx:x.toFixed(1),cy:y.toFixed(1),r:r.toFixed(2)});
+  }
+  if(lead){ el(s,"circle",{cx:lead[0].toFixed(1),cy:lead[1].toFixed(1),r:(lead[2]+6).toFixed(1),fill:"none",stroke:"#FFF1C9","stroke-width":".9",opacity:".9"}); el(s,"circle",{cx:lead[0].toFixed(1),cy:lead[1].toFixed(1),r:(lead[2]+11).toFixed(1),fill:"#F6D98E",opacity:".12"}); }
+  if(typeof baseVal==="number"&&isFinite(baseVal)&&baseTxt){ var pb=Math.max(0,Math.min(1,baseVal/max)),ab=(225-270*pb)*Math.PI/180,bx=cx+(R+14)*Math.cos(ab),by=cy-(R+14)*Math.sin(ab);
+    el(s,"path",{d:"M"+bx.toFixed(1)+" "+(by-4.5).toFixed(1)+" L"+(bx+4.5).toFixed(1)+" "+by.toFixed(1)+" L"+bx.toFixed(1)+" "+(by+4.5).toFixed(1)+" L"+(bx-4.5).toFixed(1)+" "+by.toFixed(1)+" Z",fill:"#FFF1C9"});
+    var right=Math.cos(ab)>=0; el(s,"text",{x:(bx+(right?8:-8)).toFixed(1),y:(by-6).toFixed(1),"text-anchor":right?"start":"end","font-size":9,"letter-spacing":".5",fill:"#E9C77B"},baseTxt); }
+  var t=el(s,"text",{x:cx,y:cy+6,"text-anchor":"middle","font-family":"Cinzel, serif","font-size":42,fill:"url(#t"+id+")"},big);
+  el(s,"text",{x:cx,y:cy+32,"text-anchor":"middle","font-size":11,"letter-spacing":"1.5",fill:"#BFA48C"},unit);
+  var a0=225*Math.PI/180, a1=-45*Math.PI/180;
+  el(s,"text",{x:(cx+(R+4)*Math.cos(a0)-2).toFixed(1),y:(cy-(R+4)*Math.sin(a0)+18).toFixed(1),"text-anchor":"middle","font-size":9,fill:"#8F7766"},ticks[0]);
+  el(s,"text",{x:(cx+(R+4)*Math.cos(a1)+2).toFixed(1),y:(cy-(R+4)*Math.sin(a1)+18).toFixed(1),"text-anchor":"middle","font-size":9,fill:"#8F7766"},ticks[1]);
+  put("g"+id,s);
+}
+function arc(cx,cy,r,a0,a1){ var p0=[cx+r*Math.cos(a0*Math.PI/180),cy-r*Math.sin(a0*Math.PI/180)],p1=[cx+r*Math.cos(a1*Math.PI/180),cy-r*Math.sin(a1*Math.PI/180)]; return "M"+p0[0].toFixed(1)+" "+p0[1].toFixed(1)+" A"+r+" "+r+" 0 1 1 "+p1[0].toFixed(1)+" "+p1[1].toFixed(1); }
+function pill(id,stat,txt){ var e=$(id); e.className="pill "+(stat==="OK"?"ok":stat==="VIGILANCE"?"vig":"al"); e.textContent=txt; }
+
+/* ---------- courbe lissée ---------- */
+function smooth(P){ var d="M"+P[0][0]+" "+P[0][1]; for(var i=1;i<P.length;i++){ var p0=P[i-2]||P[i-1],p1=P[i-1],p2=P[i],p3=P[i+1]||p2; d+=" C"+(p1[0]+(p2[0]-p0[0])/6).toFixed(1)+" "+(p1[1]+(p2[1]-p0[1])/6).toFixed(1)+" "+(p2[0]-(p3[0]-p1[0])/6).toFixed(1)+" "+(p2[1]-(p3[1]-p1[1])/6).toFixed(1)+" "+p2[0]+" "+p2[1]; } return d; }
+function trend(K){
+  var sS=K.serie_s.map(Number),sB=K.serie_b.map(Number),sl=Number(K.serie_seuil[0]),same=sS.every(function(v,i){return Math.abs(v-sB[i])<1;});
+  var all=sS.concat(sB,[sl,0]).map(function(v){return v/1e6;}),lo=Math.min.apply(null,all),hi=Math.max.apply(null,all),pad=(hi-lo)*.12||1;
+  var step=(hi-lo+2*pad)>40?10:5; lo=Math.floor((lo-pad)/step)*step; hi=Math.ceil((hi+pad)/step)*step;
+  var X=function(i){return 52+i*56;},Y=function(v){return +(215-(v/1e6-lo)/(hi-lo)*195).toFixed(1);};
+  var s=svg(720,240,"Trésorerie mensuelle 2027");
+  defs(s,'<linearGradient id="aA1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EBCB83" stop-opacity=".42"/><stop offset="1" stop-color="#EBCB83" stop-opacity="0"/></linearGradient><linearGradient id="aA2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C0303A" stop-opacity=".40"/><stop offset="1" stop-color="#C0303A" stop-opacity="0"/></linearGradient><linearGradient id="lA1" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#B7873A"/><stop offset=".5" stop-color="#FFF1C9"/><stop offset="1" stop-color="#EBCB83"/></linearGradient><filter id="fA2" x="-10%" y="-30%" width="120%" height="160%"><feGaussianBlur stdDeviation="3"/></filter>');
+  for(var v=lo;v<=hi+1e-9;v+=step){ el(s,"line",{x1:52,x2:668,y1:Y(v*1e6),y2:Y(v*1e6),stroke:v===0?"rgba(243,230,204,.28)":"rgba(233,199,123,.08)"}); el(s,"text",{x:42,y:Y(v*1e6)+3.5,"text-anchor":"end","font-size":10,fill:"#8F7766"},nf(v,0)); }
+  var PB=sB.map(function(v,i){return [X(i),Y(v)];}),PS=sS.map(function(v,i){return [X(i),Y(v)];}),base=Y(lo*1e6);
+  if(!same){ el(s,"path",{d:smooth(PS)+" L"+X(11)+" "+base+" L"+X(0)+" "+base+" Z",fill:"url(#aA2)"}); }
+  el(s,"path",{d:smooth(PB)+" L"+X(11)+" "+base+" L"+X(0)+" "+base+" Z",fill:"url(#aA1)"});
+  el(s,"line",{x1:52,x2:668,y1:Y(sl),y2:Y(sl),stroke:"#E9C77B","stroke-dasharray":"2 5",opacity:".8"});
+  el(s,"text",{x:58,y:Y(sl)-6,"text-anchor":"start","font-size":10,fill:"#E9C77B"},"Seuil de sécurité · "+M(sl)+" M");
+  if(!same) el(s,"path",{d:smooth(PS),fill:"none",stroke:"#E56A6A","stroke-width":2});
+  el(s,"path",{d:smooth(PB),fill:"none",stroke:"#FFF1C9","stroke-width":5,opacity:".35",filter:"url(#fA2)"});
+  el(s,"path",{d:smooth(PB),fill:"none",stroke:"url(#lA1)","stroke-width":2.2});
+  var mS=sS.indexOf(Math.min.apply(null,sS)),mB=sB.indexOf(Math.min.apply(null,sB));
+  function mark(i,ser,col,lab,dy){ el(s,"circle",{cx:X(i),cy:Y(ser[i]),r:9,fill:col,opacity:".25"}); el(s,"circle",{cx:X(i),cy:Y(ser[i]),r:3.6,fill:"#FFF8E6"}); var tx=X(i)+(i>8?-10:10); el(s,"text",{x:tx,y:Y(ser[i])+dy,"text-anchor":i>8?"end":"start","font-family":"Cinzel, serif","font-size":13,fill:col==="#E56A6A"?"#F2B8A6":"#FFF1C9"},lab); }
+  mark(mB,sB,"#EBCB83",M(sB[mB])+" M",-10);
+  if(!same) mark(mS,sS,"#E56A6A",M(sS[mS])+" M · "+String(B(K,"tmois")&&S(K,"tmois")||"").toLowerCase(),20);
+  var mo=["Janv","Févr","Mars","Avr","Mai","Juin","Juil","Août","Sept","Oct","Nov","Déc"];
+  mo.forEach(function(m,i){ el(s,"text",{x:X(i),y:236,"text-anchor":"middle","font-size":10,fill:"#8F7766"},m); });
+  put("tr",s);
+  $("legS").style.display=same?"none":"";
+  var under=sS.filter(function(v){return v<sl;}).length, neg=sS.filter(function(v){return v<0;}).length;
+  $("trx").textContent = same ? ("Scénario actif : base sans choc. Point bas de "+M(sB[mB])+" M en "+mo[mB].toLowerCase()+" ; "+(sB.filter(function(v){return v<sl;}).length?"la caisse passe sous le seuil.":"la caisse reste au-dessus du seuil toute l'année."))
+    : ("Base : point bas "+M(sB[mB])+" M. Scénario « "+S(K,"scenario")+" » : point bas "+M(sS[mS])+" M en "+mo[mS].toLowerCase()+", "+under+" mois sous le seuil"+(neg?", dont "+neg+" sous zéro.":"."));
+}
+
+/* ---------- entonnoir ---------- */
+function funnel(K){
+  var ca=S(K,"ca"),mcv=S(K,"mcv"),ebe=S(K,"ebe"),rn=S(K,"rn"),cash=S(K,"tfin")-S(K,"tdeb");
+  var L=[["Chiffre d'affaires",ca],["Marge sur coûts var.",mcv],["EBE",ebe],["Résultat net",rn],["Cash généré",cash]];
+  var s=svg(420,252,"Entonnoir du chiffre d'affaires au cash");
+  defs(s,'<linearGradient id="fuA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF1C9"/><stop offset=".5" stop-color="#E2BD70"/><stop offset="1" stop-color="#A97A30"/></linearGradient><linearGradient id="fuB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C33A44"/><stop offset="1" stop-color="#6E1220"/></linearGradient>');
+  var w=[380,316,252,188,124,76];
+  L.forEach(function(l,i){ var y=10+i*48,a=(420-w[i])/2,b=(420-w[i+1])/2,dark=i<3&&l[1]>=0;
+    el(s,"path",{d:"M"+a+" "+y+" H"+(420-a)+" L"+(420-b)+" "+(y+42)+" H"+b+" Z",fill:l[1]<0?"url(#fuB)":(i<3?"url(#fuA)":"url(#fuB)"),opacity:i<3?(1-i*.08):.9,stroke:i===4?"#E9C77B":"none","stroke-width":.8});
+    el(s,"text",{x:210,y:y+26,"text-anchor":"middle","font-family":"Cinzel, serif","font-size":i===4?12:13,"font-weight":600,fill:dark?"#3A060D":"#FFF1C9"},l[0]+" · "+M(l[1]));
+  });
+  put("fu",s);
+  var k=[[mcv/ca,"taux de marge"],[ebe/ca,"taux d'EBE"],[rn/ca,"marge nette"],[cash/ca,"cash / CA"]];
+  $("fuk").innerHTML=k.map(function(x,i){ return '<div><span style="font-family:Cinzel,serif;font-size:20px;'+(x[0]<0||i===3?'color:#F2B8A6':'')+'" class="'+(x[0]<0||i===3?'':'g')+'">'+(ca?pct(x[0]):"—")+'</span><br><span class="s">'+x[1]+'</span></div>'; }).join("");
+  $("fut").textContent="Entonnoir · scénario « "+S(K,"scenario")+" » · M MAD";
+  $("fux").textContent="Sur 100 MAD vendus : "+nf(ca?rn/ca*100:0,1)+" MAD de résultat net et "+nf(ca?cash/ca*100:0,1)+" MAD de cash. Variation du BFR "+sgn(S(K,"dbfr"))+" M, investissements "+M(-S(K,"f_inv"))+" M.";
+}
+
+/* ---------- waterfall ---------- */
+function waterfall(K){
+  var keys=["p_e26","p_vol","p_prix","p_cv","p_pers","p_af","p_e27"],lab=["EBE 2026","Volume","Prix","Coûts var.","Personnel","Autres fixes","EBE 2027"];
+  var v=keys.map(function(k){return Number(S(K,k))/1e6;}),cum=[],c=0,lo=0,hi=0;
+  v.forEach(function(x,i){ if(i===0||i===6){cum.push([0,x]);c=x;} else {cum.push([c,c+x]);c+=x;} lo=Math.min(lo,cum[i][0],cum[i][1]); hi=Math.max(hi,cum[i][0],cum[i][1]); });
+  var span=(hi-lo)||1,Y=function(x){return +(200-(x-lo)/span*170).toFixed(1);};
+  var s=svg(560,236,"Pont d'EBE 2026 vers 2027");
+  defs(s,'<linearGradient id="wA1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF4D6"/><stop offset=".45" stop-color="#E2BD70"/><stop offset="1" stop-color="#8C6420"/></linearGradient><linearGradient id="wA2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F2D79B"/><stop offset="1" stop-color="#B7873A"/></linearGradient><linearGradient id="wA3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D0505A"/><stop offset="1" stop-color="#7A1824"/></linearGradient>');
+  el(s,"line",{x1:16,x2:544,y1:Y(0),y2:Y(0),stroke:"rgba(243,230,204,.25)"});
+  cum.forEach(function(cc,i){ var x=30+i*74,top=Math.min(Y(cc[0]),Y(cc[1])),h=Math.max(2,Math.abs(Y(cc[0])-Y(cc[1]))),tot=(i===0||i===6),neg=v[i]<0;
+    el(s,"rect",{x:x,y:top,width:52,height:h,rx:3,fill:tot?(v[i]<0?"url(#wA3)":"url(#wA1)"):(neg?"url(#wA3)":"url(#wA2)")});
+    if(i<6){ var ny=Y(i===0?cc[1]:cc[1]); el(s,"line",{x1:x+52,x2:x+74,y1:ny,y2:ny,stroke:"rgba(243,230,204,.3)","stroke-dasharray":"2 3"}); }
+    el(s,"text",{x:x+26,y:top-7,"text-anchor":"middle","font-family":"Cinzel, serif","font-size":12.5,fill:tot?"#FFF1C9":(neg?"#F2B8A6":"#F2D79B")},tot?nf(v[i],1)+" M":(v[i]>0?"+":"")+nf(v[i],1));
+    el(s,"text",{x:x+26,y:224,"text-anchor":"middle","font-size":10.5,fill:"#8F7766"},lab[i]);
+  });
+  put("wf",s);
+  $("wft").textContent=String(S(K,"t_pont")||"Waterfall · M MAD");
+}
+
+/* ---------- écart vs base ---------- */
+function ecart(K){
+  var rows=[["Chiffre d'affaires",S(K,"ca")-B(K,"ca")],["EBE",S(K,"ebe")-B(K,"ebe")],["Résultat net",S(K,"rn")-B(K,"rn")],["Trésorerie au plus bas",S(K,"tmin")-B(K,"tmin")],["Cash immobilisé (BFR)",-(S(K,"bfr")-B(K,"bfr"))]];
+  var mx=Math.max.apply(null,rows.map(function(r){return Math.abs(r[1]);}))||1, base=rows.every(function(r){return Math.abs(r[1])<1;});
+  var h='<div class="ec"><span class="s" style="text-align:right;letter-spacing:.14em">PERTE</span><span></span><span class="s" style="letter-spacing:.14em">GAIN</span>';
+  rows.forEach(function(r){ var w=Math.max(1.5,Math.abs(r[1])/mx*100).toFixed(1)+"%";
+    h+= r[1]<0 ? '<div class="l"><span class="val" style="color:#F2B8A6">'+M(r[1])+'</span><div class="b" style="width:'+w+';border-radius:8px 2px 2px 8px;background:linear-gradient(270deg,#7A1824,#E06A6A);box-shadow:0 0 14px rgba(224,106,106,.3)"></div></div><span class="n">'+r[0]+'</span><div class="r"></div>'
+               : '<div class="l"></div><span class="n">'+r[0]+'</span><div class="r"><div class="b" style="width:'+w+';border-radius:2px 8px 8px 2px;background:linear-gradient(90deg,#8C6420,#FFF1C9)"></div><span class="val" style="color:#F2D79B">'+(r[1]>0?"+":"")+M(r[1])+'</span></div>';
+  });
+  $("ec").innerHTML=h+"</div>";
+  $("ect").textContent= base ? "Scénario actif = base : aucun écart. Choisissez un choc dans l'onglet « SAISIE · Paramètres »." : "Scénario « "+S(K,"scenario")+" » comparé à la base · M MAD";
+  var a=[S(K,"a1"),S(K,"a2")].filter(Boolean).map(String);
+  $("dec").textContent = a.length ? a.join(" ") : String(S(K,"t_head")||"");
+}
+
+/* ---------- sankey ---------- */
+function sankey(K){
+  var outs=[["Fournisseurs","f_four"],["Salaires nets","f_sal"],["Charges sociales","f_soc"],["TVA versée","f_tva"],["Autres coûts","f_af"],["Investissements","f_inv"],["Impôt (IS)","f_is"],["Emprunts",["f_cap","f_int","f_capx","f_intx"]],["Dividendes","f_div"]];
+  var ins=[["Trésorerie au 01/01",S(K,"tdeb")],["Encaissements clients",S(K,"f_enc")],["Nouvel emprunt",S(K,"f_emp")]],O=[];
+  outs.forEach(function(o){ var v=(Array.isArray(o[1])?o[1]:[o[1]]).reduce(function(t,k){return t+(Number(S(K,k))||0);},0); if(v<0) O.push([o[0],-v]); else if(v>0) ins.push([o[0]+" (entrée)",v]); });
+  var tf=S(K,"tfin"); if(tf>=0) O.push(["Trésorerie au 31/12",tf,1]); else ins.push(["Découvert à financer au 31/12",-tf,2]);
+  ins=ins.filter(function(x){return x[1]>0;}); O=O.filter(function(x){return x[1]>0;});
+  var tot=ins.reduce(function(t,x){return t+x[1];},0),gL=14,gR=6,Hh=300,k=(Hh-Math.max(gL*(ins.length-1),gR*(O.length-1)))/tot;
+  var s=svg(1300,340,"Flux de trésorerie de l'exercice");
+  defs(s,'<linearGradient id="kB1" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#EDCF8A" stop-opacity=".55"/><stop offset="1" stop-color="#EDCF8A" stop-opacity=".2"/></linearGradient><linearGradient id="kB2" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#EDCF8A" stop-opacity=".2"/><stop offset="1" stop-color="#C0303A" stop-opacity=".55"/></linearGradient><linearGradient id="kB3" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#EDCF8A" stop-opacity=".25"/><stop offset="1" stop-color="#FFF1C9" stop-opacity=".9"/></linearGradient><linearGradient id="kB5" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#E06A6A" stop-opacity=".7"/><stop offset="1" stop-color="#E06A6A" stop-opacity=".25"/></linearGradient><linearGradient id="kB4" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF6DD"/><stop offset="1" stop-color="#B98A3C"/></linearGradient>');
+  function band(x0,a0,b0,x1,a1,b1,fill){ var m=(x0+x1)/2; el(s,"path",{d:"M"+x0+" "+a0.toFixed(1)+" C"+m+" "+a0.toFixed(1)+" "+m+" "+a1.toFixed(1)+" "+x1+" "+a1.toFixed(1)+" L"+x1+" "+b1.toFixed(1)+" C"+m+" "+b1.toFixed(1)+" "+m+" "+b0.toFixed(1)+" "+x0+" "+b0.toFixed(1)+" Z",fill:fill}); }
+  var mid0=34,y=20,mid=mid0,nodes=el(s,"g",{fill:"url(#kB4)"}),lly=-99;
+  ins.forEach(function(n){ var h=n[1]*k; band(240,y,y+h,640,mid,mid+h,n[2]===2?"url(#kB5)":"url(#kB1)"); el(nodes,"rect",{x:234,y:y.toFixed(1),width:6,height:Math.max(1.5,h).toFixed(1),rx:2});
+    var cy0=Math.max(y+h/2-2,lly+30); lly=cy0;
+    var tl=el(s,"text",{x:224,y:cy0.toFixed(1),"text-anchor":"end","font-size":12,fill:n[2]===2?"#F2B8A6":"#CDB8A2"},n[0]+"  "); var ts=document.createElementNS(NS,"tspan"); ts.setAttribute("font-family","Cinzel, serif"); ts.setAttribute("fill","#EDCF8A"); ts.textContent=M(n[1]); tl.appendChild(ts); mid+=h; y+=h+gL; });
+  el(nodes,"rect",{x:640,y:mid0,width:12,height:(tot*k).toFixed(1),rx:3});
+  el(s,"text",{x:646,y:mid0-10,"text-anchor":"middle","font-family":"Cinzel, serif","font-size":11,"letter-spacing":2,fill:"#E9C77B"},"CASH MOBILISÉ · "+M(tot));
+  y=12; mid=mid0; var ly=-99;
+  O.forEach(function(n){ var h=n[1]*k,hh=Math.max(2,h); band(652,mid,mid+h,1050,y,y+hh,n[2]===1?"url(#kB3)":"url(#kB2)"); el(nodes,"rect",{x:1050,y:y.toFixed(1),width:6,height:hh.toFixed(1),rx:1.5});
+    var ty=Math.max(y+hh/2+4,ly+13); ly=ty;
+    var t=el(s,"text",{x:1066,y:ty.toFixed(1),"font-size":11.5,fill:n[2]===1?"#FFF1C9":"#CDB8A2","font-weight":n[2]===1?600:400},n[0]+" ");
+    var sp=document.createElementNS(NS,"tspan"); sp.setAttribute("font-family","Cinzel, serif"); sp.setAttribute("fill",n[2]===1?"#FFF1C9":"#EDCF8A"); sp.textContent=M(n[1]); t.appendChild(sp);
+    mid+=h; y+=hh+gR; });
+  put("sk",s);
+  var four=O.filter(function(o){return o[0]==="Fournisseurs";})[0];
+  $("skh").textContent=M(tot)+" M MOBILISÉS · "+(tf>=0?M(tf)+" M EN CAISSE AU 31/12":"DÉCOUVERT DE "+M(-tf)+" M AU 31/12");
+  $("skt").textContent="Sankey · scénario « "+S(K,"scenario")+" » · M MAD";
+  $("skx").textContent=(four?"Sur "+M(tot)+" M de ressources, "+nf(four[1]/tot*100,0)+" % partent aux fournisseurs ; ":"")+"la caisse termine l'année à "+M(tf)+" M, soit "+sgn(tf-S(K,"tdeb"))+" M sur l'exercice.";
+}
+
+/* ---------- cartes ---------- */
+function minibars(id,vals){ var mx=Math.max.apply(null,vals.map(function(v){return Math.abs(v[0]);}))||1; $(id).innerHTML=vals.map(function(v){ return '<div style="height:'+Math.max(6,Math.abs(v[0])/mx*100).toFixed(0)+'%;background:'+v[1]+'"></div>'; }).join(""); }
+function cards(K){
+  var same=S(K,"scenario")==="Base", g1="linear-gradient(180deg,#FFF1C9,#B98A3C)", g0="rgba(233,199,123,.25)", gr="linear-gradient(180deg,#F2B8A6,#8E2A2E)";
+  function dlt(a,b){ return b? (a-b)/Math.abs(b):0; }
+  var ca=S(K,"ca"),cab=B(K,"ca"),ca26=S(K,"ca26");
+  $("c1v").textContent=M(ca); $("c1s").textContent="M MAD · "+(ca26?(ca>=ca26?"+":"")+pct(dlt(ca,ca26))+" vs 2026":"")+(same?"":" · base "+M(cab));
+  pill("c1p",same||ca>=cab?"OK":"ALERTE",same?"vs 2026 "+(ca>=ca26?"↑":"↓"):"vs base "+pct(dlt(ca,cab),0)); minibars("c1m",[[ca26,g0],[cab,g1],[ca,same?g1:gr]]);
+  var e=S(K,"ebe"),eb=B(K,"ebe"),te=S(K,"tebe"),em=S(K,"ebe_min");
+  $("c2v").textContent=M(e); $("c2s").textContent="M MAD · taux "+pct(te)+" · minimum "+pct(em)+(same?"":" · base "+M(eb));
+  pill("c2p",te>=em*1.25?"OK":te>=em?"VIGILANCE":"ALERTE",same?"taux "+pct(te):"vs base "+pct(dlt(e,eb),0)); minibars("c2m",[[eb,g1],[e,e<eb?gr:g1]]);
+  var rn=S(K,"rn"),rnb=B(K,"rn");
+  $("c3v").textContent=M(rn); $("c3s").textContent="M MAD après impôt · marge nette "+pct(ca?rn/ca:0)+(same?"":" · base "+M(rnb));
+  pill("c3p",rn>0?"OK":rn===0?"VIGILANCE":"ALERTE",rn<0?"perte":same?"bénéfice":"vs base "+sgn(rn-rnb)+" M"); minibars("c3m",[[rnb,g1],[rn,rn<rnb?gr:g1]]);
+  var d=S(K,"dso");
+  $("c4v").innerHTML=esc(nf(d,0))+'<span style="font-size:18px;letter-spacing:.14em"> J</span>'; $("c4s").textContent="Délai clients apparent en décembre · plafond loi 69-21 : 120 j";
+  pill("c4p",d<=120?"OK":"ALERTE",d<=120?"conforme 69-21":"au-delà de 120 j"); minibars("c4m",[[Math.min(d,120),g1],[120,g0]]);
+}
+
+/* ---------- rendu ---------- */
+var CUR=null;
+function render(K,src){
+  try{
+    cards(K);
+    var ms=S(K,"ms"),msn=typeof ms==="number";
+    var msb=B(K,"ms"),same=S(K,"scenario")==="Base";
+    gauge(1,msn?ms*100:0,40,msn?nf(ms*100,1)+" %":"n.s.","/ 40 %",["0","40 %"],same||typeof msb!=="number"?null:msb*100,typeof msb==="number"?"base "+nf(msb*100,1)+" %":"");
+    pill("g1p",S(K,"ms_stat"),(S(K,"ms_stat")||"—")+" · référence "+pct(S(K,"ms_ref"),0));
+    var sc=S(K,"score");
+    gauge(2,sc,100,nf(sc,0),"/ 100",["0","100"],same?null:B(K,"score"),"base "+nf(B(K,"score"),0));
+    pill("g2p",S(K,"score_stat"),(S(K,"score_stat")||"—")+" · "+String(S(K,"t_radar")||"").replace(/^.*levier le plus fragile, /,"levier fragile : "));
+    trend(K); funnel(K); waterfall(K); ecart(K); sankey(K);
+    $("sub").textContent=String(S(K,"societe")||"")+" · "+String(S(K,"secteur")||"")+" · Exercice "+String(S(K,"exercice")||"")+" · Scénario actif : "+String(S(K,"scenario")||"");
+    $("src").textContent="Source : "+src+" · onglet DASH_DATA · contrôles "+String(S(K,"ctl_ok"))+"/"+String(S(K,"ctl_n"))+" · données fictives à visée pédagogique";
+    $("msg").style.display="none"; CUR=K; return true;
+  }catch(e){ showErr("Affichage impossible : "+e.message); return false; }
+}
+function showErr(t){ var m=$("msg"); m.textContent=t; m.style.display="block"; setStatus("err","Erreur : "+t); }
+function setStatus(kind,t){ $("dot").className=kind==="on"?"on":kind==="err"?"err":""; $("stxt").textContent=t; }
+function hhmm(){ return new Date().toLocaleTimeString("fr-FR"); }
+function loadBuf(buf,name,mode){
+  var K=parse(buf);            // lève une erreur claire si le fichier ne convient pas
+  render(K,name);
+  setStatus(mode==="live"?"on":"", (mode==="live"?"Synchro en direct · ":mode==="file"?"Fichier chargé · ":"Classeur en ligne · ")+name+" · mis à jour à "+hhmm());
+}
+
+/* ---------- 1. classeur publié ---------- */
+function loadDefault(){
+  setStatus("","Lecture du classeur en ligne…");
+  fetch(FILE+"?v="+Date.now(),{cache:"no-store"}).then(function(r){ if(!r.ok) throw new Error("classeur introuvable ("+r.status+")"); return r.arrayBuffer(); })
+  .then(function(b){ loadBuf(b,FILE.split("/").pop(),"web"); })
+  .catch(function(e){ showErr("Le classeur en ligne n'a pas pu être lu ("+e.message+"). Utilisez « Charger mon fichier Excel »."); });
+}
+
+/* ---------- 2. fichier choisi ou déposé ---------- */
+function readFile(f,mode){
+  if(!f) return;
+  if(!/\.(xlsx|xlsm)$/i.test(f.name)){ showErr("Choisissez un classeur Excel (.xlsx)."); return; }
+  f.arrayBuffer().then(function(b){ try{ loadBuf(b,f.name,mode||"file"); }catch(e){ showErr(e.message); } });
+}
+$("file").addEventListener("change",function(e){ stopLive(); readFile(e.target.files[0],"file"); e.target.value=""; });
+var dz=$("drop"),dc=0;
+window.addEventListener("dragenter",function(e){ if(e.dataTransfer&&Array.prototype.indexOf.call(e.dataTransfer.types,"Files")>=0){ dc++; dz.style.display="flex"; } });
+window.addEventListener("dragleave",function(){ dc=Math.max(0,dc-1); if(!dc) dz.style.display="none"; });
+window.addEventListener("dragover",function(e){ e.preventDefault(); });
+window.addEventListener("drop",function(e){ e.preventDefault(); dc=0; dz.style.display="none"; if(e.dataTransfer.files[0]){ stopLive(); readFile(e.dataTransfer.files[0],"file"); } });
+
+/* ---------- 3. synchro en direct (Chrome / Edge sur ordinateur) ---------- */
+var H=null,timer=null,busy=false,lastSig="",fails=0;
+var CAN_LIVE=("showOpenFilePicker" in window);
+function idb(fn){ try{ var rq=indexedDB.open("budget2027",1); rq.onupgradeneeded=function(){ rq.result.createObjectStore("h"); }; rq.onsuccess=function(){ try{ fn(rq.result); }catch(_){} }; }catch(_){} }
+function saveH(h){ idb(function(db){ db.transaction("h","readwrite").objectStore("h").put(h,"f"); }); }
+function getH(cb){ idb(function(db){ var r=db.transaction("h").objectStore("h").get("f"); r.onsuccess=function(){ cb(r.result||null); }; }); }
+async function tick(){
+  if(!H||busy) return; busy=true;
+  try{
+    var f=await H.getFile(), sig=f.lastModified+":"+f.size;
+    if(sig!==lastSig){
+      var b=await f.arrayBuffer();
+      try{ loadBuf(b,f.name,"live"); lastSig=sig; fails=0; }
+      catch(e){ fails++; if(fails>=4){ showErr(e.message); lastSig=sig; } else setStatus("on","Enregistrement en cours dans Excel… nouvel essai"); }
+    }
+  }catch(e){ fails++; setStatus("err","Fichier momentanément indisponible (Excel l'enregistre ?) · nouvel essai"); if(fails>40){ stopLive(); showErr("La synchro s'est arrêtée : le fichier n'est plus accessible. Cliquez de nouveau sur « Synchro en direct »."); } }
+  finally{ busy=false; }
+}
+function startTimer(){ clearInterval(timer); timer=setInterval(tick,1200); $("live").classList.add("live"); $("live").textContent="◉ Synchro en direct : active"; $("stop").hidden=false; $("resume").hidden=true; }
+function stopLive(){ clearInterval(timer); timer=null; H=null; lastSig=""; $("live").classList.remove("live"); $("live").textContent="◉ Synchro en direct avec mon Excel"; $("stop").hidden=true; }
+$("live").addEventListener("click",async function(){
+  if(!CAN_LIVE){ showErr("La synchro en direct fonctionne avec Chrome ou Edge sur ordinateur. Ici, utilisez « Charger mon fichier Excel » après chaque enregistrement."); return; }
+  try{
+    var hs=await window.showOpenFilePicker({multiple:false,types:[{description:"Classeur Excel",accept:{"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet":[".xlsx"],"application/vnd.ms-excel.sheet.macroEnabled.12":[".xlsm"]}}]});
+    H=hs[0]; lastSig=""; fails=0; saveH(H); await tick(); startTimer();
+  }catch(e){ if(e&&e.name!=="AbortError") showErr("Synchro impossible : "+e.message); }
+});
+$("stop").addEventListener("click",function(){ stopLive(); setStatus("","Synchro arrêtée · dernier affichage conservé"); });
+$("resume").addEventListener("click",async function(){
+  try{ var h=this._h; var p=await h.requestPermission({mode:"read"}); if(p!=="granted") return; H=h; lastSig=""; fails=0; await tick(); startTimer(); }catch(e){ showErr("Reprise impossible : choisissez de nouveau le fichier."); }
+});
+document.addEventListener("visibilitychange",function(){ if(!document.hidden&&H) tick(); });
+if(CAN_LIVE){ getH(function(h){ if(h&&h.name){ var b=$("resume"); b._h=h; b.textContent="↻ Reprendre la synchro avec « "+h.name+" »"; b.hidden=false; } }); }
+else { $("live").title="Disponible sous Chrome ou Edge sur ordinateur"; }
+
+loadDefault();
+</script>
+</body>
+</html>
