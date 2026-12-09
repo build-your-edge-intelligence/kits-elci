@@ -85,6 +85,7 @@ footer p{margin:0}
 <p class="src" id="soc" style="font-size:13px;color:rgba(247,239,228,.68)"></p>
 <div class="tools">
 <label class="pill" for="file">Charger mon fichier Excel</label>
+<button class="pill" id="link" type="button" hidden title="Choisissez votre classeur une fois : le dashboard se met à jour seul à chaque enregistrement dans Excel">Relier mon fichier · mise à jour auto</button>
 <input id="file" class="vh" type="file" accept=".xlsx,.xlsm">
 <a class="pill" href="data/cockpit-stocks.xlsx" download>Télécharger le classeur</a>
 <span class="chip" id="chip">Inventaire</span>
@@ -437,6 +438,44 @@ $('file').addEventListener('change', e => {
   rd.onload = () => { try { show(parseBook(new Uint8Array(rd.result)), `Source : votre fichier « ${f.name} » · lu dans votre navigateur, rien n'est envoyé`); } catch (err) { $('source').textContent = err.message; } };
   rd.readAsArrayBuffer(f);
 });
+
+
+/* Synchronisation automatique : le dashboard relit le classeur relié à chaque enregistrement (Chrome et Edge sur ordinateur). */
+(function () {
+  const btn = document.getElementById('link');
+  if (!btn || !('showOpenFilePicker' in window)) return;
+  btn.hidden = false;
+  let handle = null, last = 0, busy = false, timer = null;
+  const hhmm = () => new Date().toLocaleTimeString('fr-FR');
+  async function readNow(force) {
+    if (!handle || busy) return;
+    busy = true;
+    try {
+      const f = await handle.getFile();
+      if (!force && f.lastModified === last) return;
+      if (typeof XLSX === 'undefined') { $('source').textContent = 'La lecture des fichiers Excel est indisponible : vérifiez la connexion, puis rechargez la page.'; return; }
+      const buf = new Uint8Array(await f.arrayBuffer());
+      const d = parseBook(buf);
+      last = f.lastModified;
+      show(d, `Relié à « ${f.name} » · mis à jour à ${hhmm()} · chaque enregistrement dans Excel met le dashboard à jour · rien n'est envoyé`);
+    } catch (err) {
+      /* Pendant l'enregistrement, Excel remplace le fichier : on réessaie au tour suivant. */
+      if (err && /introuvable|DASH_DATA/.test(err.message || '')) $('source').textContent = err.message;
+    } finally { busy = false; }
+  }
+  btn.addEventListener('click', async () => {
+    try {
+      const [h] = await window.showOpenFilePicker({ types: [{ description: 'Classeur Excel', accept: { 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': ['.xlsx'], 'application/vnd.ms-excel.sheet.macroEnabled.12': ['.xlsm'] } }], multiple: false });
+      handle = h; last = 0;
+      await readNow(true);
+      btn.textContent = 'Fichier relié · mise à jour auto';
+      if (timer) clearInterval(timer);
+      timer = setInterval(() => readNow(false), 2000);
+      document.addEventListener('visibilitychange', () => { if (!document.hidden) readNow(false); });
+    } catch (e) { /* choix annulé */ }
+  });
+  window.__syncTest = { setHandle(h) { handle = h; last = 0; if (timer) clearInterval(timer); timer = setInterval(() => readNow(false), 300); return readNow(true); } };
+})();
 
 (async function boot() {
   try {
