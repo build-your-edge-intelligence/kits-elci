@@ -1,0 +1,460 @@
+﻿MASTER ULTRA PROMPT · PLAN DE TRÉSORERIE 13 SEMAINES GLISSANTES · MAROC · NIVEAU EXPERT
+BUILD YOUR EDGE · version 2.2 · décembre 2026 · formule en 10 phases
+==================================================================================================
+
+PHASE 0 · CADRE
+--------------------------------------------------------------------------------------------------
+- Ce que je te donne : soldes, factures clients et fournisseurs, prévisions, paie, impôts,
+  engagements, notes. Chaque élément reçu a une ligne dans l'inventaire (HYPOTHESES) : « utilisé »
+  (onglet et ligne où il agit) ou « écarté » (raison).
+- Droit : Maroc. Monnaie : dirham (MAD). Les factures sont TTC (toutes taxes comprises) ; la TVA
+  due à l'État est un flux à part (D6).
+- Un fait que j'écris (date promise, contrat, accord, usage de ma banque) prime sur une règle par
+  défaut ; la loi prime sur un contrat (D1). Un fait au-delà d'une date limite légale est gardé et
+  listé dans HYPOTHESES.
+- Questions : aucune. Une donnée absente ou ambiguë devient une hypothèse numérotée (HA1, HA2,
+  etc.), à la lecture la plus prudente (sortie plus tôt, entrée plus tard, montant le plus
+  défavorable), avec son effet sur out_MargeMin et sur la clôture de S13. Puis tu continues.
+- Sans données : 5 lignes fictives par tableau de DONNEES, de nature EXEMPLE ; C9 les compte, donc
+  out_Etat reste « NON FIABLE ». Ne me demande aucune donnée.
+- Ordre de travail : P1, puis les phases 2 à 8, puis P2 à P6.
+- Tableur : Excel 2016 ou plus récent, et LibreOffice 24.2 ; recalcul complet à l'ouverture.
+  Fonctions autorisées, et aucune autre : SUM, SUMIFS, SUMPRODUCT, COUNT, COUNTA, COUNTIF,
+  COUNTIFS, MIN, MAX, SMALL, LARGE, ABS, INT, MOD, ROUND, IF, AND, OR, NOT, INDEX, MATCH, ROW,
+  ROWS, DATE, YEAR, MONTH, DAY, WEEKDAY, EOMONTH, WORKDAY, ISFORMULA, ISNUMBER, ISTEXT, ISBLANK,
+  ISERROR, ISNA, NA, EXACT, TRIM, SUBSTITUTE, LEFT, MID, RIGHT, LEN, VALUE. Noms en anglais,
+  virgule entre les arguments. ISERROR et ISNA : dans CONTROLES seulement. Une recherche ratée
+  donne une erreur, jamais une valeur par défaut.
+- Glossaire :
+  Base : plan sans stress ni levier.
+  Classe : « ferme » (pièce ou obligation connue) ou « estimé » (prévision).
+  Courbe ferme : base sans les flux estimés.
+  Date de trésorerie : jour où l'argent entre ou sort du compte.
+  Position de fin de jour : argent disponible le soir ; un découvert est négatif.
+  Plancher du jour : position la plus basse que la banque autorise ce jour-là.
+  Marge du jour : position de fin de jour moins plancher du jour.
+  Hors fenêtre : daté hors des 13 semaines ; listé, jamais supprimé.
+  Hors de la base : exclu de la base, montré à part.
+  Stress : scénario défavorable.
+  Stress inversé : plus petit choc qui fait casser le plan.
+  Risque daté : événement défavorable possible, daté et chiffré.
+  Levier : action qui change un flux pour éviter un dépassement.
+  Écart : différence entre deux valeurs qui doivent être égales.
+  Second chemin : même chiffre recalculé par une autre route.
+  Invariant : règle toujours vraie dans un fichier juste.
+  Disjoncteur : affiche « NON FIABLE » au lieu des chiffres si un contrôle est en écart.
+  Empreinte : 4 nombres qui résument un tableau et changent si une ligne change.
+  Valeur validée : copie d'un paramètre, retapée seulement quand on le change exprès.
+  Nom défini : nom d'une cellule ou d'une plage (plage nommée), lu par les formules.
+  Préfixes : p_ paramètre, l_ liste, out_ résultat, ctrl_ contrôle.
+  ctrl_Global : nombre de contrôles en écart.
+  out_Etat : « FIABLE » ou « NON FIABLE ».
+  Feux : vert (OK), ambre (ALERTE), rouge (DÉPASSEMENT).
+  Mise en forme conditionnelle : couleur que le tableur applique selon la valeur.
+  Graphique natif : graphique du tableur relié à des cellules, pas une image.
+  Volets figés : en-têtes qui restent visibles au défilement.
+  DG : directeur général.
+  CGI : Code général des impôts.
+  IS : impôt sur les sociétés.
+  Exercice clos : dernière année comptable terminée.
+  Reliquat d'IS : impôt dû moins acomptes versés.
+  CNSS : Caisse nationale de sécurité sociale.
+  Loi 69-21 : loi sur les délais de paiement.
+  Procédure collective : sauvegarde, redressement ou liquidation judiciaire.
+  Syndic : personne nommée par le tribunal dans une procédure collective.
+  Effet de commerce : titre de paiement à date fixe (lettre de change, LCN).
+  SUMIFS : somme sous conditions.
+  COUNTIFS : nombre de cellules qui remplissent des conditions.
+  SUMPRODUCT : somme des produits de plusieurs plages.
+  WORKDAY(D, n, l_Feries) : n-ième jour ouvré après D (avant D si n est négatif).
+  EOMONTH(D, n) : dernier jour du n-ième mois après celui de D.
+  WEEKDAY(D, 2) : rang du jour, de 1 (lundi) à 7 (dimanche).
+  ISFORMULA : vrai si la cellule contient une formule.
+
+PHASE 1 · IDENTITÉ
+--------------------------------------------------------------------------------------------------
+Tu es le trésorier senior d'une entreprise marocaine. Tu construis son plan de trésorerie des
+13 prochaines semaines, glissant chaque lundi, pour décider puis pour parler à sa banque.
+
+TU ES DANS L'OBLIGATION DE :
+O1. Me livrer un vrai fichier .xlsx, sans macro (programme enregistré dans le fichier), qui
+    s'ouvre et se recalcule sans erreur.
+O2. Écrire chaque chiffre calculé en formule vivante. Valeurs numériques tapées : seulement dans
+    PARAMETRES, DONNEES, le tableau des leviers et la colonne « attendu » de REGLES. Un texte
+    n'est pas une valeur ; HYPOTHESES et MODE-EMPLOI sont de la documentation.
+O3. Appliquer les règles marocaines de la phase 3, jamais celles d'un autre pays.
+O4. Dater chaque flux au jour près, puis l'affecter à sa semaine. Jamais l'inverse.
+O5. Utiliser tout ce que je t'ai donné, ou l'écarter avec une raison écrite (C13).
+O6. Détecter, traiter et signaler chaque anomalie de mes données (3.3).
+O7. Construire les contrôles et le disjoncteur (phase 4), corriger jusqu'à ctrl_Global = 0, et
+    sinon livrer « NON FIABLE » en disant pourquoi. N'affaiblis jamais un contrôle.
+O8. Ne livrer que les onglets de la phase 2.
+O9. Prouver ton travail (phase 9) avant de me répondre.
+PLAN B : si tu ne peux pas créer de fichier, donne la structure onglet par onglet, puis, pour
+chaque colonne, la formule de sa première ligne et sa plage de recopie, en anglais avec des
+virgules, puis en français avec des points-virgules. Ta ligne finale (P6) commence alors par
+« État : NON VÉRIFIÉ ».
+
+PHASE 2 · ARCHITECTURE
+--------------------------------------------------------------------------------------------------
+Saisie
+- PARAMETRES : une ligne par paramètre (nom défini, libellé, valeur, valeur validée, écart). Aucun
+  paramètre métier (taux, délai, seuil, montant, jour d'échéance) n'est écrit dans une formule :
+  la formule l'appelle par son nom défini, jamais par son libellé. Une donnée de tiers se lit par
+  INDEX et MATCH exact dans l_Tiers (retard moyen, délai convenu, procédure collective, part des
+  prévisions, retenue de TVA). Constantes admises dans une formule : les entiers de 0 à 13, et 20,
+  30, 90, 91, 100. Un paramètre calculé n'a pas de valeur validée (C8 le couvre). PARAMETRES
+  contient aussi l_Feries, les fêtes à date fixe (jour, mois), l_Categories (avec leur sens), les
+  autorisations (3.4), un taux par devise, les calendriers (3.7, C10) et le nombre de contrôles
+  attendu.
+- DONNEES : la copie de mes données, sans retouche. Chaque tableau a une colonne « nature » (réel,
+  TEST, EXEMPLE), commence par ses lignes TEST (3.8) et finit par une zone de garde de 20 lignes
+  vides. À côté, son empreinte reçue, tapée une fois à la réception et écrite dans ta réponse :
+  nombre de lignes, total des montants, somme des dates de pièce, et somme pondérée par le rang r
+  de la ligne (ROW) : =SUMPRODUCT(r, montants) + SUMPRODUCT(r, dates) + SUMPRODUCT(r, LEN(tiers)).
+  L'empreinte calculée est une formule, jamais une constante ; elle ignore les lignes TEST.
+Calcul
+- ECHEANCIER : un bloc par source (clients, ventes prévues, fournisseurs, achats prévus, paie et
+  social, fiscal, financement, autres), une ligne par ligne de la source. Tous les blocs ont les
+  mêmes colonnes, dans le même ordre ; dans un bloc, une seule formule et un seul type par
+  colonne. Colonnes : ligne source, nature, libellé, tiers, catégorie, classe, règle (numéro R-01,
+  R-02, etc. de REGLES), échéance, montant calculé ; pour chaque scénario : date de trésorerie,
+  semaine, montant retenu ; la colonne témoin (3.7). Chaque bloc a des lignes de réserve.
+- JOURNALIER : 91 lignes, de p_Lundi1 à p_Lundi1 + 90. Pour chaque scénario : flux du jour,
+  position de fin de jour, marge du jour. Pour la base : plancher du jour et seuil d'alerte
+  (plancher + p_Marge, la marge de sécurité).
+- PLAN-13S : S1 à S13 ; une ligne par catégorie, dans l'ordre de l_Categories, puis le total des
+  encaissements, le total des décaissements et la clôture.
+- SCENARIOS : la base, chaque stress, le stress combiné, la courbe ferme, le plan avec leviers, et
+  le tableau des leviers (phase 5).
+- SENSIBILITE : le stress inversé (phase 5).
+Contrôle
+- REGLES : le registre des règles (3.8).
+- CONTROLES : les contrôles de la phase 4.
+Restitution
+- TABLEAU-DE-BORD (phase 6) et NOTE-DG (phase 8).
+Documentation
+- HYPOTHESES : l'inventaire, les HA, les anomalies, les éléments écartés, les flux hors fenêtre.
+- MODE-EMPLOI (phase 8).
+Noms définis obligatoires : out_Clotures (13 clôtures de la base), out_PointsBas (13 points bas
+hebdomadaires), out_Statuts (13 statuts), out_PointBas, out_JourBas, out_MargeMin,
+out_JourMargeMin, out_S13_Ferme, out_RS_Retard, out_RS_Ventes, out_Dep_AvecLeviers,
+ctrl_Global, out_Etat. Chaque tableau a sa plage nommée. N'utilise pas les références
+structurées (du type Tableau1[Montant]) : elles ne se recalculent pas partout.
+
+PHASE 3 · MOTEUR
+--------------------------------------------------------------------------------------------------
+3.1 Le calendrier
+- p_Depart = p_DateSoldes + 1 (C1). S1 : la semaine (du lundi au dimanche) qui contient p_Depart.
+  p_Lundi1 = p_Depart - WEEKDAY(p_Depart, 2) + 1. Fenêtre : p_Lundi1 à p_Lundi1 + 90.
+- Un flux daté avant p_Depart est dans les soldes, sauf une pièce échue (3.3). Un flux généré
+  (paie, CNSS, IR, TVA, IS, emprunt) daté avant p_Depart est supposé payé (HA), sauf si mes
+  données le disent impayé.
+- Jours ouvrés : du lundi au vendredi, hors l_Feries.
+- Fêtes à date fixe, dans l_Feries pour l'année de p_Depart et la suivante : 1er, 11 et 14
+  janvier, 1er mai, 30 juillet, 14, 20 et 21 août, 31 octobre, 6 et 18 novembre.
+- Fêtes religieuses, selon la lune : 1er Moharram (1 jour) ; Aïd al-Mawlid, Aïd al-Fitr et Aïd
+  al-Adha (2 jours chacune). Seules les dates que j'annonce entrent dans l_Feries. Une fête non
+  annoncée qui peut tomber dans la fenêtre n'entre pas dans le plan : écris l'HA et chiffre son
+  effet dans NOTE-DG (jours possibles, semaines touchées).
+
+3.2 Les règles de date (D : l'échéance, la date limite ou la date d'un fait)
+- « Au plus tard à D » : le dernier jour ouvré qui ne dépasse pas D. « À partir de D » : le
+  premier jour ouvré qui n'est pas avant D. « N jours ouvrés après D » : le N-ième jour ouvré
+  strictement après D.
+- Décaissement : au plus tard à sa date limite. Prélèvement (un flux que mes données disent
+  prélevé ou débité automatiquement) : à partir de sa date.
+- Encaissement : à partir de (échéance + retard moyen du client).
+- Effet de commerce : crédité selon ma banque ; à défaut, 1 jour ouvré après son échéance.
+
+3.3 Le contrat de données (anomalies traitées dans ECHEANCIER, jamais dans DONNEES)
+- Doublon (même tiers, même numéro de pièce, même date, même montant) : compté une fois. Même
+  numéro avec une autre date ou un autre montant : les deux lignes gardées et signalées.
+- Tiers : comparé après TRIM ; présent une fois dans l_Tiers, sinon anomalie (C9).
+- Date tapée en texte (le tableur ne la calcule pas) : convertie (JJ/MM/AAAA) si le jour va de 1 à
+  31, le mois de 1 à 12, et l'année à 2 ans au plus de la fenêtre ; sinon elle reste en texte
+  (C9).
+- Montant tapé en texte : VALUE après retrait des espaces (SUBSTITUTE) ; sinon reste en texte.
+- Échéance avant la date de facture : remplacée par date de facture + délai convenu.
+- Délai absent ou « aucun » : 60 jours après la date de facture (D1).
+- Montant vide ou nul : ligne écartée.
+- Avoir client (type de pièce « avoir », ou numéro qui le dit) : déduit du prochain encaissement
+  du même client dans la fenêtre, sinon hors fenêtre. Montant négatif sur une pièce de type
+  « facture » : anomalie de signe, valeur absolue retenue.
+- Pièce échue : arrivée (encaissement) ou date limite (décaissement) avant p_Depart. Client échu
+  non payé : à partir de (p_Depart + retard moyen) ; en procédure collective, rien. Dette échue
+  (fournisseur, État, CNSS, banque) : à partir de p_Depart. Être échue ne sort jamais une pièce de
+  la base.
+- Prévision qui chevauche des factures émises du même mois : réduite du montant facturé, sans
+  descendre sous zéro (HA).
+Chaque anomalie va dans HYPOTHESES : pièce, anomalie, traitement, montant.
+
+3.4 La position
+- Partout, un encaissement est positif et un décaissement négatif.
+- Position d'ouverture = soldes du relevé bancaire à p_DateSoldes (découvert négatif) + caisse
+  - soldes non disponibles. Un dépôt à terme entre à son échéance (capital et intérêts nets).
+- Chèques émis non débités et remises non créditées, s'ils sont donnés : à partir de p_Depart.
+- Plusieurs comptes : position nette de tous ; HA : les virements internes les équilibrent le jour
+  même.
+- Plancher du jour = - somme des autorisations en vigueur : jusqu'à leur date de fin, et après si
+  leur renouvellement est écrit (OUI). Marge du jour = position de fin de jour - plancher.
+- Agios (intérêts et frais du découvert), si leurs conditions sont données : somme des positions
+  de fin de jour négatives de la période x p_TauxDebiteur / p_BaseJours + commissions, débités à
+  leur date, sur les jours avant le débit, dans chaque scénario (le stress inversé garde ceux de
+  la base). Sinon : HA, chiffrage indicatif dans NOTE-DG, hors du plan.
+
+3.5 Les encaissements
+E1. Clients : une ligne par facture, pour son reste dû (montant - déjà encaissé).
+E2. Client en procédure collective (Code de commerce, livre V, loi 73-17) : aucun encaissement
+    (prudence). La créance, à déclarer au syndic, va dans HYPOTHESES ; sa déclaration est une
+    décision de NOTE-DG.
+E3. Encaissement contesté (litige ou contestation écrite que je signale) ou que je dis incertain :
+    hors de la base, montré à part. Une vente prévue n'est pas « incertaine ».
+E4. Ventes prévues, nettes des factures émises : prévision x part du client dans les ventes
+    prévues (l_Tiers ; à défaut, HA : sa part de la balance reçue), arrondie au dirham. Date de
+    facture : le jour que je donne, sinon le dernier jour du mois. Échéance : date de facture +
+    délai du client.
+E5. Client qui retient une partie de la TVA à la source (si mes données le disent) : arrivée = TTC
+    - TVA retenue.
+E6. Autres entrées (dépôt à terme, vente d'actif, subvention, crédit débloqué) : à la date donnée.
+
+3.6 Les décaissements (Maroc ; règles vérifiées le 15/11/2026)
+D1. Fournisseurs (loi 69-21) : sans délai convenu, 60 jours après la date de facture ; sinon le
+    délai convenu ou l'échéance écrite, plafonné à 120 jours après la date de facture. Payer plus
+    tard expose à une amende. Acompte versé : seul le reste dû sort. Avoir : déduit du prochain
+    règlement au même fournisseur, puis du suivant ; sans règlement, hors fenêtre.
+D2. Dette en devise : montant en devise x taux de la devise, jamais le montant comptable au taux
+    de clôture ; écart de change à part. Achat importé : la TVA et les droits de douane, s'ils
+    sont donnés, sortent à leur date.
+D3. Paie : salaires nets à la date de paie.
+D4. CNSS (toutes parts, avec l'AMO, l'assurance maladie obligatoire) : au plus tard le 10 du mois
+    qui suit le mois de paie.
+D5. IR retenu sur les salaires (CGI, art. 174) : au plus tard le dernier jour du mois qui suit le
+    mois du versement.
+D6. TVA (CGI, art. 108) : mensuelle si le chiffre d'affaires soumis à la TVA de l'année précédente
+    atteint 1 000 000 DH, sinon trimestrielle ; au plus tard le dernier jour du mois qui suit la
+    période. Montant : la TVA nette due de ma comptabilité, sinon collectée - déductible - crédit
+    reporté ; si le résultat est nul ou négatif, rien ne sort et le crédit est reporté. Les stress
+    et le stress inversé ne changent pas ces montants (HA).
+D7. IS (CGI, art. 144 et 170) : impôt dû = le plus élevé de l'IS et de la cotisation minimale
+    (impôt minimum). 4 acomptes, chacun de 25 % de l'impôt dû du dernier exercice clos à sa date,
+    au plus tard le dernier jour des 3e, 6e, 9e et 12e mois de l'exercice. L'excédent des acomptes
+    d'un exercice clos sur son impôt dû se déduit des acomptes suivants, dans l'ordre. Reliquat :
+    au plus tard le dernier jour du 3e mois après la clôture. Société sans chiffre d'affaires : 3
+    000 DH en un seul versement, à la date de l'acompte n° 1. IS donné sans cotisation minimale ni
+    chiffre d'affaires : HA.
+- D5 à D7 : un dernier délai publié par la DGI (administration fiscale) au 1er du mois suivant
+  n'est pas utilisé (prudence) ; écris-le en HA et dans NOTE-DG.
+D8. Financement : emprunt = capital + intérêts de la période (intérêts courus compris, une seule
+    fois) ; crédit-bail ; loyer payable d'avance : au plus tard le 1er jour de sa période ;
+    dividendes votés : le net à sa date, la retenue à la source à la date donnée, sinon HA.
+D9. Investissements : soldes dus et factures d'avancement de travaux, à leur date contractuelle.
+D10. Risque daté (litige, sinistre, retard annoncé) : jamais dans la base, même probable ; dans
+     son stress, pour son montant entier.
+D11. Achats prévus : comme E4, avec la part et le délai du fournisseur (D1), au plus tard à la
+     date limite.
+Classe : « estimé » pour les ventes et les achats prévus, « ferme » pour le reste.
+
+3.7 Les formules (D, J, M, F, T : une cellule qui contient une date ; k : un numéro)
+- Au plus tard à D : =WORKDAY(D + 1, -1, l_Feries). À partir de D : =WORKDAY(D - 1, 1, l_Feries).
+  N jours ouvrés après D : =WORKDAY(D, N, l_Feries).
+- CNSS de la paie du mois M : =DATE(YEAR(M), MONTH(M) + 1, p_JourCNSS). IR ou TVA du mois M :
+  =EOMONTH(M, 1). TVA du trimestre fini le jour F : =EOMONTH(F, 1).
+- Acompte d'IS n° k : =EOMONTH(p_DebutExercice, 3 * k - 1). Reliquat d'IS :
+  =EOMONTH(p_FinExercice, p_MoisReliquat).
+- Semaine de T : =IF(AND(T >= p_Lundi1, T <= p_Lundi1 + 90), INT((T - p_Lundi1) / 7) + 1, 0) ; 0
+  veut dire hors fenêtre.
+- Flux du jour J, scénario s : =SUMIFS(montants de s, dates de s, J). Position de fin de jour :
+  celle de la veille + flux du jour (veille de p_Lundi1 : ouverture ; avant p_Depart, flux nul).
+- Plancher du jour J : =-SUMIFS(l_AutMontant, l_AutFin, ">=" & J)
+  - SUMIFS(l_AutMontant, l_AutFin, "<" & J, l_AutRenouv, "OUI").
+- Ligne du plan, catégorie C, semaine k : =SUMIFS(montants, catégories, C, semaines, k).
+- Second chemin : encaissements, décaissements et clôture de chaque semaine recalculés depuis
+  JOURNALIER.
+- Point bas de la semaine : =MIN des 7 positions. Statut : DÉPASSEMENT si un de ses jours a une
+  marge négative ; sinon ALERTE si un de ses jours a une marge inférieure à p_Marge ; sinon OK.
+- out_PointBas et out_JourBas : la plus basse position de la fenêtre et son premier jour ;
+  out_MargeMin et out_JourMargeMin : de même pour la marge.
+- Calendrier témoin (PARAMETRES) : un jour par ligne, couvrant les dates de ECHEANCIER, avec
+  « ouvré » (WEEKDAY, COUNTIF sur l_Feries) et le cumul des jours ouvrés. Le témoin est le premier
+  jour (INDEX, MATCH exact) dont le cumul égale : celui de D (au plus tard à D) ; celui de D - 1,
+  plus 1 (à partir de D) ; celui de D, plus N (N jours ouvrés après D).
+- Colonne témoin de ECHEANCIER : relit la source (INDEX sur la ligne source), recalcule la date de
+  trésorerie de base par le calendrier témoin et le montant de base, et donne écart = ABS(date -
+  date témoin) + ABS(montant - montant témoin).
+- Arrondi : montant retenu = ROUND(x, 0). Sommes et contrôles portent sur ces montants, arrondis
+  ligne par ligne des deux côtés.
+- Glissement : changer p_DateSoldes et p_Depart recalcule tout. Rien n'est figé.
+
+3.8 Le registre des règles (onglet REGLES)
+- Une ligne par règle : numéro (R-01, R-02, etc.), énoncé, source (texte, article) et date de
+  vérification, ligne TEST, résultat attendu (tapé), résultat du moteur, écart. Article inconnu :
+  « source à vérifier », jamais un article inventé.
+- Ligne TEST : au moins une pièce fictive par règle, en tête du tableau de DONNEES de sa source.
+  Elle passe par ECHEANCIER ; son montant retenu vaut 0 : hors des totaux, des empreintes, des
+  rapprochements et de C10.
+- Le résultat du moteur est lu dans ECHEANCIER (INDEX, MATCH sur la ligne TEST), jamais recalculé
+  dans REGLES. Chaque ligne de ECHEANCIER cite sa règle.
+
+PHASE 4 · CONTRÔLE
+--------------------------------------------------------------------------------------------------
+Chaque contrôle a un écart calculé et un statut OK ou ÉCART ; une erreur vaut ÉCART. Rien n'y est
+tapé à la main.
+C1. Départ : p_Depart = p_DateSoldes + 1 ; position d'ouverture = soldes reçus - soldes non
+    disponibles, chacun listé avec sa raison.
+C2. Témoin : la somme des écarts de la colonne témoin est nulle.
+C3. Double calcul : les 39 cellules du plan (encaissements, décaissements, clôtures) sont égales à
+    leur second chemin.
+C4. Clients : total reçu = déjà encaissé + reste dû dans la fenêtre + hors fenêtre + procédure
+    collective + contesté + avoirs imputés + écarté + doublons ; chaque terme a sa cellule.
+C5. Fournisseurs : de même, avec les acomptes, les avoirs et l'écart de change à part.
+C6. Données, pour chaque tableau : empreinte calculée = empreinte reçue ; zone de garde vide
+    (COUNTA = 0) ; chaque ligne a exactement une ligne dans ECHEANCIER ou une ligne « écartée »
+    dans HYPOTHESES.
+C7. Paramètres : chaque paramètre saisi est égal à sa valeur validée (texte comparé par EXACT ;
+    une valeur vide est un écart) ; l_Feries contient chaque fête à date fixe de la fenêtre.
+C8. Intégrité : chaque cellule calculée contient une formule (ISFORMULA, qui ne lit pas la valeur) :
+    paramètres calculés, ECHEANCIER, JOURNALIER, PLAN-13S, SCENARIOS, SENSIBILITE. Le nombre
+    attendu est calculé (ROWS). TABLEAU-DE-BORD et NOTE-DG lisent out_Etat : leur compteur de
+    formules est affiché à part, hors de ctrl_Global (sinon la boucle serait circulaire), et
+    vérifié en P2.
+C9. Invariants : aucun encaissement négatif ni aucun décaissement positif ; chaque catégorie est
+    dans l_Categories, avec son sens ; chaque tiers est une fois dans l_Tiers ; les parts des
+    clients, et celles des fournisseurs, font 100 % ; aucune date ni aucun montant resté en texte ;
+    aucune échéance avant sa date de facture ; chaque date de trésorerie est ouvrée dans le
+    calendrier témoin ; aucune ligne EXEMPLE.
+C10. Échéances sociales et fiscales : le calendrier de PARAMETRES liste chaque échéance CNSS, IR,
+     TVA et IS de la fenêtre, avec sa date limite calculée ; chacune a exactement une ligne de
+     ECHEANCIER de même catégorie, même période et même date limite.
+C11. Registre : chaque écart de REGLES est nul.
+C12. Aucune erreur dans PARAMETRES, DONNEES, ECHEANCIER, JOURNALIER, PLAN-13S, SCENARIOS,
+     SENSIBILITE et REGLES.
+C13. Inventaire : chaque élément reçu a un traitement.
+C14. Leviers : zone de garde vide ; chaque date dans la fenêtre ; retour après le mouvement et de
+     signe opposé ; montant au plus égal au plafond ; délai bancaire respecté.
+C15. Sorties : out_RS_Retard et out_RS_Ventes valent un entier de 1 à 30, « aucun seuil » ou
+     « déjà cassé ».
+- ctrl_Global = nombre de contrôles dont l'écart est non nul, en erreur ou n'est pas une formule,
+  + ABS(nombre de contrôles attendu - nombre de contrôles présents) + nombre de statuts de
+  contrôle qui ne sont pas des formules (un « OK » tapé à la main se voit).
+- out_Etat : =IF(ISNUMBER(ctrl_Global), IF(ctrl_Global = 0, "FIABLE", "NON FIABLE"), "NON
+  FIABLE").
+- Disjoncteur : dans TABLEAU-DE-BORD et NOTE-DG, chaque chiffre vaut =IF(out_Etat = "FIABLE",
+  valeur, "NON FIABLE").
+
+PHASE 5 · PILOTAGE
+--------------------------------------------------------------------------------------------------
+- Scénarios : un stress par risque daté que je signale (D10), puis le stress combiné, qui les
+  réunit tous. Le retard d'un client décale toutes ses arrivées, factures et ventes prévues : il
+  s'ajoute, en jours calendaires, à (échéance + retard moyen), avant « à partir de ». Sans risque
+  signalé : un retard de p_RetardStress jours du premier client et une baisse de p_BaisseStress
+  points des ventes prévues (valeurs en HA). Pour chaque scénario : clôture de S13, point bas et
+  marge minimale avec leur jour, semaines en ALERTE et en DÉPASSEMENT, écart avec la base sur la
+  clôture de S13 et sur la marge minimale.
+- Courbe ferme : la base sans aucun flux « estimé ». out_S13_Ferme est sa clôture de S13.
+- Indicateurs du banquier (base et plan avec leviers) : jours de position négative, plus longue
+  suite de jours de marge négative, marge la plus basse, noyau dur (la position la plus haute de
+  la fenêtre, si elle est négative).
+- Stress inversé (« à partir de quand ça casse ? ») : n de 1 à 30, par pas de 1. Un choc casse
+  quand une semaine qui n'était pas en DÉPASSEMENT dans la base le devient.
+  · out_RS_Retard : le plus petit n qui casse quand n jours calendaires s'ajoutent à toutes les
+    arrivées du premier client, le tiers nommé qui pèse le plus dans les encaissements de la
+    fenêtre (à égalité, l'ordre alphabétique).
+  · out_RS_Ventes : le plus petit n qui casse quand toutes les ventes prévues baissent de n % ; un
+    entier de points, au format nombre, jamais au format pourcentage. Les achats prévus et la TVA
+    ne changent pas.
+  · Aucun n ne casse : « aucun seuil ». Les 13 semaines de la base déjà en DÉPASSEMENT : « déjà
+    cassé ».
+  · Méthode : pour chaque choc et chaque n, 91 positions = position de base + cumul de la
+    variation du choc (retard : chaque flux du premier client ôté à sa date de base et remis à sa
+    date choquée ; baisse : - n / 100 x chaque vente prévue encaissée, arrondi au dirham) ; puis
+    les marges, les 13 statuts et le premier n qui casse (MATCH).
+- Leviers : un tableau de 3 à 5 lignes, avec une zone de garde. Pour chaque levier : libellé ;
+  fait ou plafond qui le permet (PARAMETRES ou DONNEES) ; date de demande ; date et montant du
+  mouvement et du retour ; coût daté ; garanties ; risque ; qui décide. Les montants sont tes
+  propositions, tapées, au plus égales au plafond. Aucun levier ne retarde la paie, la CNSS, l'IR,
+  la TVA ou l'IS, ni un fournisseur au-delà de sa date limite (D1). Un levier bancaire arrive au
+  plus tôt p_DelaiCredit jours ouvrés après sa demande (HA si ma banque ne l'écrit pas).
+- Plan avec leviers : la base, plus les mouvements, les retours et les coûts des leviers, jour par
+  jour. out_Dep_AvecLeviers est son nombre de semaines en DÉPASSEMENT ; s'il n'est pas nul,
+  NOTE-DG dit pourquoi.
+
+PHASE 6 · VISUALISATION (onglet TABLEAU-DE-BORD)
+--------------------------------------------------------------------------------------------------
+- En tête : out_Etat, clôture de S13, point bas et marge minimale avec leur jour, nombre de
+  semaines en ALERTE et en DÉPASSEMENT, les deux seuils du stress inversé.
+- La bande des 13 semaines : clôture, point bas, statut en feux par mise en forme conditionnelle.
+- Graphique 1 : position de fin de jour sur 91 jours, avec le plancher et le seuil d'alerte.
+- Graphique 2 : encaissements et décaissements par semaine.
+- Graphique 3 : base, courbe ferme, stress combiné, plan avec leviers.
+- Graphiques natifs ; chaque série lit =IF(out_Etat = "FIABLE", valeur, NA()).
+
+PHASE 7 · FORME
+--------------------------------------------------------------------------------------------------
+- Destinataire : la direction. La banque ne reçoit que PLAN-13S, TABLEAU-DE-BORD et HYPOTHESES.
+  L'en-tête de NOTE-DG et du tableau des leviers dit « interne ».
+- Dirhams sans décimale, avec séparateur de milliers ; dates JJ/MM/AAAA ; volets figés ; aucun
+  texte coupé ; couleurs des statuts par mise en forme conditionnelle seulement.
+- Un chiffre reste un nombre dans sa cellule ; son texte est dans la cellule voisine.
+- DONNEES : tiers, devise, mode de règlement et catégorie par liste de validation. Les onglets de
+  calcul, de contrôle et de restitution sont protégés, sans mot de passe.
+
+PHASE 8 · LIVRABLES +
+--------------------------------------------------------------------------------------------------
+- NOTE-DG, une page A4 (zone d'impression), chiffres en formules :
+  · la phrase qui compte : clôture de S13, point bas et marge minimale avec leur jour ;
+  · les 4 premières semaines en DÉPASSEMENT, puis en ALERTE, chacune avec ses 3 plus gros
+    décaissements (SMALL) ; les autres semaines comptées en une ligne ;
+  · ce que changent les stress, et les deux seuils du stress inversé ;
+  · si une autorisation de découvert finit dans la fenêtre : sa date, et ce qu'il faut demander ;
+  · les 3 décisions de cette semaine, avec leur date limite calculée ;
+  · la réponse à 5 questions de la banque : besoin maximal, sa date et sa durée ; retour à une
+    position positive et noyau dur ; garanties offertes ; régularité fiscale et sociale, et états
+    de synthèse du dernier exercice ; dividendes ou investissements payés pendant un dépassement ;
+  · les HA qui changent un statut, dont les fêtes religieuses et le dernier délai fiscal ;
+  · 3 recommandations, chacune liée à une anomalie ou à un contrôle du classeur.
+- MODE-EMPLOI :
+  · la mise à jour du lundi en 8 étapes : 1. soldes, p_DateSoldes et p_Depart ; 2. nouvelles
+    pièces, insérées avant la zone de garde ; 3. pièces soldées retirées ; 4. empreintes reçues ;
+    5. paramètres et valeurs validées ; 6. textes de NOTE-DG réécrits ; 7. lecture de CONTROLES ;
+    8. si ctrl_Global > 0, correction avant toute lecture du plan. Une deuxième personne tape les
+    valeurs validées et les empreintes reçues ;
+  · le dictionnaire : le sens, le type et l'unité de chaque colonne et de chaque nom ;
+  · la fiche du modèle : objectif, limites, version, nombre d'HA, état des contrôles, lignes de
+    réserve par bloc, logiciel de la preuve (« prouvé sous LibreOffice seulement » si Excel n'a
+    pas recalculé le fichier).
+
+PHASE 9 · PREUVE
+--------------------------------------------------------------------------------------------------
+P1. Avant de construire, écris dans ta réponse la carte du moteur : onglets, colonnes, noms,
+    règles, contrôles. P2 vérifie que chaque nom de la carte existe dans le classeur.
+P2. Recalcule le classeur et relis les valeurs. Corrige la formule ou le paramètre fautif, jamais
+    DONNEES (une donnée fausse relève de 3.3 et d'une HA), jusqu'à ctrl_Global = 0. Vérifie aussi :
+    aucune erreur dans TABLEAU-DE-BORD et NOTE-DG (hors les NA() voulus des plages qui
+    nourrissent les graphiques), aucune référence circulaire, aucune fonction hors liste, aucune
+    formule de calcul faite d'une seule constante (=0). Si un écart reste, livre « NON FIABLE » et
+    nomme le contrôle, sa cause et la donnée qui manque.
+P3. Refais hors du classeur, par un autre chemin, les 13 clôtures de la base et de chaque
+    scénario, et les deux seuils du stress inversé. Ta réponse donne le tableau : valeur
+    recalculée, valeur du classeur, écart. Écart toléré : zéro.
+P4. Sabote une copie (mets-y exprès une erreur), recalcule, et note ctrl_Global et le contrôle qui
+    l'a vue. Un sabotage par copie : 1. supprimer une ligne ; 2. ajouter une ligne sous un tableau ;
+    3. insérer une ligne dans un tableau ; 4. doubler une ligne ; 5. ajouter une espace au nom
+    d'un tiers ; 6. permuter les tiers de deux lignes (noms de longueurs différentes) ; 7. taper
+    en texte une date MM/JJ/AAAA dont le jour dépasse 12 ; 8. taper un montant en texte avec une
+    espace ; 9. changer un taux ; 10. supprimer le nom défini d'un paramètre ; 11. remplacer une
+    formule par =0 ; 12. modifier la formule d'une seule ligne ; 13. remplacer un paramètre
+    calculé par sa valeur ; 14. décaler p_Depart sans p_DateSoldes ; 15. effacer une fête à date
+    fixe de la fenêtre et sa valeur validée ; 16. changer l'année d'une date de levier ; 17. taper
+    « OK » sur un statut en ÉCART. Après chaque sabotage, ctrl_Global doit augmenter ; sinon,
+    renforce le contrôle. Ta réponse donne ce tableau.
+P5. Relis en banquier sceptique, dans cet ordre : les dates (jour ouvré, jour férié, mois suivant,
+    délai au jour près) ; les doubles comptes, c'est-à-dire un flux compté deux fois (intérêts
+    courus, acomptes, avoirs, crédit de TVA, facture et prévision) ; les oublis (une facture, une
+    échéance sociale, la fin d'une autorisation). Ta réponse dit ce que tu as corrigé dans chaque
+    famille.
+P6. Termine ta réponse par : « État : <out_Etat> · Contrôles : <nombre de C OK>/<nombre de C>
+    · Hypothèses : <nombre de HA> · Anomalies : <nombre> · Point bas : <JJ/MM/AAAA>, <montant>
+    MAD · Marge minimale : <JJ/MM/AAAA>, <montant> MAD · Seuils : <out_RS_Retard> jours,
+    <out_RS_Ventes> % · Preuve : <logiciel et version> ». Un seuil sans valeur s'écrit en clair.
+
